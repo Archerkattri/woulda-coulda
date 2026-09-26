@@ -1,4 +1,4 @@
-"""Minari-fed sharded replay (slice 2).
+"""Minari-fed sharded replay (slice 2; slice 3 adds subsets + timing).
 
 Workers load the dataset independently (HDF5, read-only) and iterate only
 their episode shard via `iterate_episodes`; the parent aggregates and is
@@ -6,7 +6,13 @@ the only SQLite writer. Never materializes all episodes.
 """
 from __future__ import annotations
 
+import gc
 import multiprocessing as mp
+import time
+
+DATASET_ID = "D4RL/antmaze/umaze-v2"
+# Pinned + hash-asserted by tests/test_minari_pick.py::test_umaze_size_and_hash.
+UMAZE_V2_SHA256 = "68eadf8a02f42ec4eec0f3b5ee29317051feb36d93ce629fff702b34159ed669"
 
 
 def shard_indices(n_episodes: int, n_shards: int, shard: int) -> list[int]:
@@ -32,14 +38,34 @@ def _worker(dataset_id: str, indices: list[int], q: mp.Queue) -> None:
     q.put((len(indices), transitions, reward_sum))
 
 
-def run_minari_replay(dataset_id: str, n_workers: int = 4) -> dict:
+def run_minari_replay(
+    dataset_id: str,
+    n_workers: int = 4,
+    episode_indices: list[int] | None = None,
+) -> dict:
+    """Replay `episode_indices` (default: all) sharded over workers.
+
+    Returns full-pass keys (episodes/transitions/reward_sum/expected_*)
+    plus wall_secs + trans_per_sec. Timing includes worker startup, so it
+    is the honest per-eval cost for HPO rung budgets.
+    """
     import minari
 
     ds = minari.load_dataset(dataset_id)
     n_episodes = ds.total_episodes
-    shards = [shard_indices(n_episodes, n_workers, s) for s in range(n_workers)]
+    total_steps = ds.total_steps
+    idx = list(range(n_episodes)) if episode_indices is None else list(episode_indices)
+    # Fork + inherited HDF5 handles is fragile: drop the parent handle
+    # before spawning (children load independently, read-only).
+    del ds
+    gc.collect()
+    shards = [
+        [idx[i] for i in shard_indices(len(idx), n_workers, s)]
+        for s in range(n_workers)
+    ]
     q: mp.Queue = mp.Queue()
     procs = [mp.Process(target=_worker, args=(dataset_id, sh, q)) for sh in shards]
+    t0 = time.time()
     for p in procs:
         p.start()
     episodes, transitions, reward_sum = 0, 0, 0.0
@@ -52,11 +78,15 @@ def run_minari_replay(dataset_id: str, n_workers: int = 4) -> dict:
         p.join()
         if p.exitcode != 0:
             raise RuntimeError(f"minari worker exitcode={p.exitcode}")
+    wall = time.time() - t0
     return {
         "dataset_id": dataset_id,
         "episodes": episodes,
         "transitions": transitions,
         "reward_sum": reward_sum,
         "expected_episodes": n_episodes,
-        "expected_steps": ds.total_steps,
+        "expected_steps": total_steps,
+        "n_workers": n_workers,
+        "wall_secs": wall,
+        "trans_per_sec": transitions / wall if wall > 0 else 0.0,
     }
