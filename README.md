@@ -1,24 +1,57 @@
-# P2 — Replay + OPE + Hyperband
+# woulda-coulda — replay + off-policy evaluation + Hyperband (P2)
 
-Spec: `laptop-projects-research/REFINEMENT-PERSONAL-V4-2026-09-17.md` (P2 final).
-Env (Linux FS per V4 infra rule): `/home/krishi/.feasibility/venvs/p2proj`.
-Lineage DB default: `~/.feasibility/woulda-coulda/lineage.db` (Linux FS, WAL).
-Pins: optuna==5.0.0 (fallback 4.9.0, never mix), scope-rl==0.2.1,
-minari>=0.5,<0.6 + extras hf/hdf5/pillow, torch CPU first.
-License default for D4RL sets: CC-BY-4.0 + cite Fu et al. 2020 (+ attribution).
+**What it does:** a CPU-only, SQLite-lineaged harness that replays logged
+RL episodes (Minari) at laptop scale, scores candidate policies with
+off-policy evaluation (SCOPE-RL zoo: DM/PDIS/DR/SNDR), and tunes replay
+topology with Optuna Hyperband — with prospective dev/select/final gates
+that decide whether replay-predicted ranks replicate on held-out data.
+
+**What it does NOT claim:** no replay-predicts-fresh policy claim (fourrooms
+gate reads WEAK), no HPO/OPE method novelty. Gates measure; claims follow.
 
 ## Layout
 
-- `src/woulda_coulda/lineage.py` — SQLite store (runs/metrics/datasets, WAL,
-  single-writer, idempotent reruns)
-- `src/woulda_coulda/replay.py` — multiprocessing CPU replay (slice 1: synthetic)
-- `tests/` — maintained suite (lineage, replay correctness + slow floor,
-  Minari candidate)
+- `src/woulda_coulda/lineage.py` — SQLite store (runs/metrics/datasets,
+  WAL, single-writer, idempotent reruns). DB: `~/.feasibility/woulda-coulda/`
+- `src/woulda_coulda/replay.py` — synthetic multiprocess replay (spawn
+  workers, VmHWM peak-RSS, join-before-drain failure gate)
+- `src/woulda_coulda/minari_replay.py` — Minari sharded replay (episode
+  subsets, timing, HDF5-safe fork)
+- `src/woulda_coulda/hyperband_baseline.py` — R1 synthetic-bell study
+  (120 trials, seed 123)
+- `src/woulda_coulda/real_eval_study.py` — slice-3 study: real Minari
+  throughput over worker counts in the same rung loop (dev only)
+- `src/woulda_coulda/ope_smoke.py` — bandit zoo smoke (exact Q/pscore)
+- `src/woulda_coulda/minari_ope.py` — fourrooms OPE (uniform pscore,
+  per-split Ridge Q-hat, exact-weight padding)
+- `src/woulda_coulda/prospective.py` — rank-correlation gates + Spearman
+  + risk-return table
+- `src/woulda_coulda/rank_robustness.py` — re-analysis on recorded values
+- `scripts/run_*.py` — full runs writing `reports/*.md` (see below)
+- `tests/` — 29-test suite: correctness, floors, hashes, gates
+
+## Results (reports/)
+
+- `optuna-baseline.md` — R1 synthetic (120 trials, 95 pruned)
+- `slice3-delta.md` — real-eval delta: Hyperband vs unpruned (both pick 4 workers)
+- `prospective-gates.md` — systems ranks 1.00/0.94/0.94; bandit ranks 1.00/0.80/0.80
+- `ope-report.md` — risk-return (DR/SNDR ~177 vs PDIS ~130 Sharpe-like)
+- `fourrooms-ope.md` — policy-rank gate: WEAK (rho 0.40/0.40/1.00), DR explosion flagged
+- `fourrooms-validation.md` — PDIS/SNDR == split means to 1e-9 (plumbing valid);
+  PDIS ranks replicate trivially (zero-ties); signal, not estimator, is the bottleneck
+- `license-check.md` — umaze card has no license field (verified) → CC-BY-4.0 + cite Fu et al. 2020
 
 ## Run
 
 ```bash
-/home/krishi/.feasibility/venvs/p2proj/bin/pip install -e .
-/home/krishi/.feasibility/venvs/p2proj/bin/python -m pytest tests/ -m 'not slow'
-/home/krishi/.feasibility/venvs/p2proj/bin/python -m pytest tests/  # incl. floor
+VENV=/home/krishi/.feasibility/venvs/p2proj
+$VENV/bin/pip install -e .
+$VENV/bin/python -m pytest tests/ -q                    # full suite (~2 min)
+$VENV/bin/python scripts/run_slice3_study.py            # real-eval study (~8 min)
+$VENV/bin/python scripts/run_prospective_gates.py       # umaze thirds + bandit
+$VENV/bin/python scripts/run_fourrooms_gates.py         # policy-rank gates (~8 min)
+$VENV/bin/python scripts/run_rank_robustness.py         # re-analysis on lineage
 ```
+
+Pins: `optuna==5.0.0` (fallback 4.9.0, never mix), `scope-rl==0.2.1`,
+`minari>=0.5,<0.6`, torch CPU first. Spec: V4 P2 final (research repo).

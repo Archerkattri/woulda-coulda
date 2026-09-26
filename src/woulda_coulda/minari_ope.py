@@ -126,6 +126,26 @@ def policy_values(indices: list[int]) -> dict[str, dict[str, float]]:
     return {p: _estimate_all(asm, qhat, d) for p, d in POLICIES.items()}
 
 
+def split_reward_means(splits: dict[str, list[int]]) -> dict[str, float]:
+    """Empirical mean episode return per split (single scan, ground truth
+    for the uniform-eval-policy check: behavior IS uniform)."""
+    import minari
+
+    ds = minari.load_dataset(DATASET_ID)
+    owner: dict[int, str] = {}
+    for split, idx in splits.items():
+        for i in idx:
+            owner[i] = split
+    sums: dict[str, float] = {s: 0.0 for s in splits}
+    counts: dict[str, int] = {s: 0 for s in splits}
+    all_idx = sorted(owner)
+    for ep, i in zip(ds.iterate_episodes(episode_indices=all_idx), all_idx):
+        s = owner[i]
+        sums[s] += float(sum(ep.rewards))
+        counts[s] += 1
+    return {s: sums[s] / counts[s] for s in splits}
+
+
 def policy_rank_corr(splits: dict[str, list[int]], lineage_con=None) -> dict:
     """Rank policies by DR value per split; Spearman across split pairs."""
     from woulda_coulda.lineage import record_metric, record_run
