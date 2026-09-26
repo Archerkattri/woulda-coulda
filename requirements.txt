@@ -1,0 +1,10 @@
+# P2 pins (V4 final; never mix optuna majors in one delta table)
+--index-url https://download.pytorch.org/whl/cpu
+torch
+--extra-index-url https://pypi.org/simple
+minari[hf,hdf5]>=0.5,<0.6
+pillow
+mujoco
+optuna==5.0.0
+scope-rl==0.2.1
+pytest
