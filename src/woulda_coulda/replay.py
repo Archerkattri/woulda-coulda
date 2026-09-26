@@ -7,6 +7,7 @@ on this worker topology in slice 2.
 from __future__ import annotations
 
 import multiprocessing as mp
+import queue
 import resource
 import time
 
@@ -55,17 +56,30 @@ def run_replay(
     t0 = time.time()
     for p in procs:
         p.start()
+    # Failure gate: join FIRST (bounded), then drain (see minari_replay).
+    for p in procs:
+        p.join(timeout=600)
+    wall = time.time() - t0
+    results = []
+    while True:
+        try:
+            results.append(q.get_nowait())
+        except queue.Empty:
+            break
+    for p in procs:
+        if p.is_alive():
+            p.terminate()
+            raise TimeoutError("replay worker hung (>600s)")
+        if p.exitcode != 0:
+            raise RuntimeError(f"replay worker exitcode={p.exitcode}")
+    if len(results) != len(procs):
+        raise RuntimeError(
+            f"replay worker result shortfall: {len(results)}/{len(procs)}")
     total, wsum, peak_mb = 0, 0.0, 0.0
-    for _ in procs:
-        n, w, pm = q.get()
+    for n, w, pm in results:
         total += n
         wsum += w
         peak_mb = max(peak_mb, pm)
-    for p in procs:
-        p.join()
-        if p.exitcode != 0:
-            raise RuntimeError(f"replay worker exitcode={p.exitcode}")
-    wall = time.time() - t0
     return {
         "transitions": total,
         "wall_secs": wall,

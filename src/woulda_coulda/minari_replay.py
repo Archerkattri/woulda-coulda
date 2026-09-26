@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import gc
 import multiprocessing as mp
+import queue
 import time
 
 DATASET_ID = "D4RL/antmaze/umaze-v2"
@@ -68,17 +69,32 @@ def run_minari_replay(
     t0 = time.time()
     for p in procs:
         p.start()
+    # Failure gate: join FIRST (bounded), then drain. Blocking q.get()
+    # before join hangs forever if a worker crashes before put().
+    # Safe here: payloads are tiny tuples (no pipe-buffer deadlock).
+    for p in procs:
+        p.join(timeout=600)
+    wall = time.time() - t0
+    results = []
+    while True:
+        try:
+            results.append(q.get_nowait())
+        except queue.Empty:
+            break
+    for p in procs:
+        if p.is_alive():
+            p.terminate()
+            raise TimeoutError("minari worker hung (>600s)")
+        if p.exitcode != 0:
+            raise RuntimeError(f"minari worker exitcode={p.exitcode}")
+    if len(results) != len(procs):
+        raise RuntimeError(
+            f"minari worker result shortfall: {len(results)}/{len(procs)}")
     episodes, transitions, reward_sum = 0, 0, 0.0
-    for _ in procs:
-        e, t, r = q.get()
+    for e, t, r in results:
         episodes += e
         transitions += t
         reward_sum += r
-    for p in procs:
-        p.join()
-        if p.exitcode != 0:
-            raise RuntimeError(f"minari worker exitcode={p.exitcode}")
-    wall = time.time() - t0
     return {
         "dataset_id": dataset_id,
         "episodes": episodes,

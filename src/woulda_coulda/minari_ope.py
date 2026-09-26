@@ -1,0 +1,155 @@
+"""OPE on real MiniGrid data with KNOWN behavior pscores (fourrooms-random).
+
+Behavior is uniform-random over 7 discrete actions (verified from data:
+each action within 1/7 +/- 0.01) so pscore = 1/7 exactly — no behavior
+model needed. Eval policies are fixed (uniform + always-{left,forward,
+done}); Q-hat is per-split Ridge reward-to-go regression (no cross-split
+leakage; same-data Q-hat is standard for rank protocols).
+
+Variable episode lengths (9..100) are PADDED to T=100 with reward 0,
+qhat 0, and IS weight exactly 1 (pscore=eval=1 on pads). Padded steps
+contribute 0 to IS/PDIS/DR/DM terms exactly; SNDR stays consistent for
+the same (absorbing-pad) MDP value. Documented, not hidden.
+"""
+from __future__ import annotations
+
+import numpy as np
+
+DATASET_ID = "D4RL/minigrid/fourrooms-random-v0"
+DATASET_SHA256 = "579acffbdc615f05cfbe15b727304a64402e2cbba36ff4a8db84fe6a9f341bf3"
+N_ACTIONS = 7
+PSCORE = 1.0 / N_ACTIONS
+EPISODE_LEN = 100
+GAMMA = 1.0
+
+# Fixed eval policies: name -> action distribution row (stateless).
+POLICIES = {
+    "uniform": np.full(N_ACTIONS, 1.0 / N_ACTIONS),
+    "always_left": np.eye(N_ACTIONS)[0],
+    "always_forward": np.eye(N_ACTIONS)[2],
+    "always_done": np.eye(N_ACTIONS)[6],
+}
+ESTIMATORS = ("dm", "pdis", "dr", "sndr")
+
+
+def _flat_state(ep) -> np.ndarray:
+    img = np.asarray(ep.observations["image"], dtype=float)  # (T,7,7,3)
+    d = np.asarray(ep.observations["direction"], dtype=float).reshape(len(img), 1)
+    return np.concatenate([img.reshape(len(img), -1), d], axis=1)
+
+
+def assemble_split(indices: list[int]) -> dict:
+    """Padded flat arrays for scope-rl + state features for Q-hat."""
+    import minari
+
+    ds = minari.load_dataset(DATASET_ID)
+    acts, rews, feats, lens = [], [], [], []
+    for ep in ds.iterate_episodes(episode_indices=indices):
+        a = np.asarray(ep.actions).reshape(-1)
+        r = np.asarray(ep.rewards, dtype=float).reshape(-1)
+        # Obs run s_0..s_T (T+1 rows); decision states are the first T.
+        s = _flat_state(ep)[:len(a)]
+        assert len(a) == len(r) == len(s) <= EPISODE_LEN
+        lens.append(len(a))
+        pad = EPISODE_LEN - len(a)
+        if pad:
+            a = np.concatenate([a, np.zeros(pad, dtype=int)])
+            r = np.concatenate([r, np.zeros(pad)])
+            s = np.concatenate([s, np.zeros((pad, s.shape[1]))])
+        acts.append(a)
+        rews.append(r)
+        feats.append(s)
+    return {
+        "action": np.concatenate(acts),
+        "reward": np.concatenate(rews),
+        "state": np.concatenate(feats),
+        "lengths": np.array(lens, dtype=int),
+        "n_traj": len(indices),
+    }
+
+
+def fit_qhat(state: np.ndarray, action: np.ndarray, reward: np.ndarray) -> np.ndarray:
+    """Ridge reward-to-go regression -> Q-hat (N, n_actions), gamma=1."""
+    from sklearn.linear_model import Ridge
+
+    T = EPISODE_LEN
+    n_traj = len(action) // T
+    rtg = np.zeros_like(reward)
+    for i in range(n_traj):
+        sl = slice(i * T, (i + 1) * T)
+        rtg[sl] = np.cumsum(reward[sl][::-1])[::-1]
+    onehot = np.eye(N_ACTIONS)[action]
+    reg = Ridge(alpha=1.0).fit(np.concatenate([state, onehot], axis=1), rtg)
+    return np.stack(
+        [reg.predict(np.concatenate([state, np.tile(e, (len(state), 1))], axis=1))
+         for e in np.eye(N_ACTIONS)],
+        axis=1,
+    )
+
+
+def _estimate_all(asm: dict, qhat: np.ndarray, policy_dist: np.ndarray) -> dict:
+    from scope_rl.ope.discrete import (
+        DirectMethod,
+        DoublyRobust,
+        PerDecisionImportanceSampling,
+        SelfNormalizedDR,
+    )
+
+    n = len(asm["action"])
+    # Padded steps: weight exactly 1 (pscore=eval=1) so rho is unchanged.
+    # Exact pad mask from recorded per-trajectory lengths (no inference).
+    T = EPISODE_LEN
+    is_pad = np.ones(n, dtype=bool)
+    for i, L in enumerate(asm["lengths"]):
+        is_pad[i * T:i * T + int(L)] = False
+    pscore = np.where(is_pad, 1.0, PSCORE)
+    evald = np.tile(policy_dist, (n, 1))
+    evald[is_pad] = np.eye(N_ACTIONS)[asm["action"][is_pad]]
+    qhat = qhat.copy()
+    qhat[is_pad] = 0.0
+    kw = dict(
+        step_per_trajectory=T, action=asm["action"], reward=asm["reward"],
+        pscore=pscore, evaluation_policy_action_dist=evald,
+        state_action_value_prediction=qhat, gamma=GAMMA)
+    return {
+        "dm": float(DirectMethod().estimate_policy_value(**kw)),
+        "pdis": float(PerDecisionImportanceSampling().estimate_policy_value(**kw)),
+        "dr": float(DoublyRobust().estimate_policy_value(**kw)),
+        "sndr": float(SelfNormalizedDR().estimate_policy_value(**kw)),
+    }
+
+
+def policy_values(indices: list[int]) -> dict[str, dict[str, float]]:
+    """{policy: {estimator: value}} on one episode slice (Q-hat in-slice)."""
+    asm = assemble_split(indices)
+    qhat = fit_qhat(asm["state"], asm["action"], asm["reward"])
+    return {p: _estimate_all(asm, qhat, d) for p, d in POLICIES.items()}
+
+
+def policy_rank_corr(splits: dict[str, list[int]], lineage_con=None) -> dict:
+    """Rank policies by DR value per split; Spearman across split pairs."""
+    from woulda_coulda.lineage import record_metric, record_run
+    from woulda_coulda.prospective import spearman, split_rank_corr
+
+    names = list(POLICIES)
+    values: dict[str, list[float]] = {}
+    full: dict[str, dict[str, dict[str, float]]] = {}
+    for split, idx in splits.items():
+        pv = policy_values(idx)
+        full[split] = pv
+        values[split] = [pv[p]["dr"] for p in names]
+        if lineage_con is not None:
+            for p in names:
+                for e in ESTIMATORS:
+                    run_id = record_run(
+                        lineage_con, config={"policy": p, "estimator": e},
+                        seed=0, data_hash=DATASET_SHA256,
+                        dataset_id=DATASET_ID, split=split, status="ok")
+                    record_metric(lineage_con, run_id, "ope_value", pv[p][e])
+    return {
+        "policies": names,
+        "values": values,
+        "full": full,
+        "spearman": split_rank_corr(values),
+        "spearman_note": "Spearman over DR policy ranks (n=4 policies).",
+    }
