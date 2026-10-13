@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  package-and-lineage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.12"
+      - name: Check source syntax
+        run: python -m compileall -q src scripts
+      - name: Build and install package
+        run: python -m pip install --no-deps .
+      - name: Verify SQLite lineage provenance round-trip
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          import sqlite3
+
+          from woulda_coulda.lineage import init_db, record_run
+
+          con = sqlite3.connect(":memory:")
+          init_db(con)
+          args = {
+              "config": {"case": "lineage-contract"},
+              "seed": 1,
+              "data_hash": "0" * 64,
+              "dataset_id": "lineage-contract",
+              "split": "smoke",
+          }
+          run_id = record_run(con, **args)
+          row = con.execute(
+              "SELECT config_json FROM runs WHERE run_id = ?", (run_id,)
+          ).fetchone()
+          provenance = json.loads(row[0])["_run_provenance"]
+          assert provenance["source_sha256"] != hashlib.sha256(b"").hexdigest()
+          assert provenance["python"]
+          assert provenance["packages"]["woulda-coulda"] == "0.1.0"
+          assert record_run(con, **args) == run_id
+          print("Installed-package lineage provenance verified")
+          PY
