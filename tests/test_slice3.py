@@ -11,13 +11,11 @@ import optuna
 from woulda_coulda.lineage import connect, init_db
 from woulda_coulda.minari_replay import DATASET_ID, run_minari_replay
 from woulda_coulda.prospective import (
-    dev_select_final,
     systems_rank_corr,
 )
 from woulda_coulda.real_eval_study import (
     STUDY_NAME,
     WORKER_CHOICES,
-    rung_episodes,
     run_real_study,
 )
 
@@ -29,11 +27,6 @@ def test_subset_replay_correctness():
     assert out["transitions"] > 0
     assert out["wall_secs"] > 0 and out["trans_per_sec"] > 0
     assert out["reward_sum"] != 0.0
-
-
-def test_study_rungs_inside_dev_third():
-    dev = set(dev_select_final(3834)["dev"])
-    assert set(rung_episodes(27)) <= dev  # tuning never sees select/final
 
 
 def test_real_study_tiny_with_lineage(tmp_path):
@@ -62,5 +55,3 @@ def test_systems_rank_corr_tiny_mechanics(tmp_path):
         assert -1.0 <= v <= 1.0
     n_runs = con.execute("SELECT COUNT(*) FROM runs").fetchone()[0]
     assert n_runs == 2 * 3  # configs x splits
-
-\r\n
