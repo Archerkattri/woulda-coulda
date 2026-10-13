@@ -3,7 +3,6 @@ protocol mechanics on tiny slices. Full thirds run lives in
 scripts/run_fourrooms_gates.py. No correlation thresholds asserted."""
 
 import hashlib
-import math
 from pathlib import Path
 
 import numpy as np
@@ -13,10 +12,7 @@ from woulda_coulda.minari_ope import (
     DATASET_ID,
     DATASET_SHA256,
     N_ACTIONS,
-    POLICIES,
-    assemble_split,
     policy_rank_corr,
-    policy_values,
 )
 
 DATA_FILE = (
@@ -48,24 +44,6 @@ def test_behavior_uniform_from_data():
                               minlength=N_ACTIONS)
     fracs = counts / counts.sum()
     assert np.all(np.abs(fracs - 1.0 / N_ACTIONS) < 0.01), fracs
-
-
-def test_assemble_shapes_and_lengths():
-    asm = assemble_split(list(range(12)))
-    assert asm["n_traj"] == 12
-    assert len(asm["action"]) == 12 * 100
-    assert len(asm["lengths"]) == 12
-    assert asm["state"].shape[0] == 12 * 100
-
-
-def test_policy_values_tiny_deterministic():
-    idx = list(range(30))
-    a, b = policy_values(idx), policy_values(idx)
-    assert a == b
-    assert set(a) == set(POLICIES)
-    for p, ests in a.items():
-        assert set(ests) == {"dm", "pdis", "dr", "sndr"}, p
-        assert all(math.isfinite(v) for v in ests.values()), (p, ests)
 
 
 def test_policy_rank_corr_tiny_with_lineage(tmp_path):

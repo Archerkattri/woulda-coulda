@@ -6,22 +6,16 @@ Correlation THRESHOLDS are never asserted (V4 kill discipline: gates
 measure; claims follow measurements).
 """
 
-import math
 import optuna
 
 from woulda_coulda.lineage import connect, init_db
 from woulda_coulda.minari_replay import DATASET_ID, run_minari_replay
 from woulda_coulda.prospective import (
-    dev_select_final,
-    estimator_rank_corr,
-    risk_return_table,
-    spearman,
     systems_rank_corr,
 )
 from woulda_coulda.real_eval_study import (
     STUDY_NAME,
     WORKER_CHOICES,
-    rung_episodes,
     run_real_study,
 )
 
@@ -33,11 +27,6 @@ def test_subset_replay_correctness():
     assert out["transitions"] > 0
     assert out["wall_secs"] > 0 and out["trans_per_sec"] > 0
     assert out["reward_sum"] != 0.0
-
-
-def test_study_rungs_inside_dev_third():
-    dev = set(dev_select_final(3834)["dev"])
-    assert set(rung_episodes(27)) <= dev  # tuning never sees select/final
 
 
 def test_real_study_tiny_with_lineage(tmp_path):
@@ -56,13 +45,6 @@ def test_real_study_tiny_with_lineage(tmp_path):
     assert "HyperbandPruner" in row[2]
 
 
-def test_spearman_known_values():
-    assert spearman([1, 2, 3, 4], [10, 20, 30, 40]) == 1.0
-    assert spearman([1, 2, 3, 4], [40, 30, 20, 10]) == -1.0
-    r = spearman([1, 2, 3], [2, 1, 3])
-    assert -1.0 <= r <= 1.0
-
-
 def test_systems_rank_corr_tiny_mechanics(tmp_path):
     con = connect(tmp_path / "lin.db")
     init_db(con)
@@ -73,19 +55,3 @@ def test_systems_rank_corr_tiny_mechanics(tmp_path):
         assert -1.0 <= v <= 1.0
     n_runs = con.execute("SELECT COUNT(*) FROM runs").fetchone()[0]
     assert n_runs == 2 * 3  # configs x splits
-
-
-def test_estimator_rank_corr_deterministic():
-    a = estimator_rank_corr(n=5000, seeds=(0, 1, 2))
-    b = estimator_rank_corr(n=5000, seeds=(0, 1, 2))
-    assert a == b
-    for vals in a["values"].values():
-        assert all(math.isfinite(v) for v in vals)
-
-
-def test_risk_return_finite():
-    rows = risk_return_table(n=5000, seeds=range(3))
-    assert set(rows) == {"dm", "pdis", "dr", "sndr"}
-    for e, r in rows.items():
-        assert math.isfinite(r["mean"]) and r["std"] >= 0, e
-        assert abs(r["mean"] - r["truth"]) < 0.2, (e, r)

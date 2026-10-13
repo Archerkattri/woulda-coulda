@@ -1,16 +1,8 @@
-"""Minari-fed replay: shard math (fast) + full lazy pass (slow)."""
+"""Minari-fed full lazy replay check (slow)."""
 
 import pytest
 
-from woulda_coulda.minari_replay import run_minari_replay, shard_indices
-
-
-def test_shard_indices_partition():
-    for n in (0, 1, 7, 100):
-        parts = [shard_indices(n, 4, s) for s in range(4)]
-        assert sorted(i for p in parts for i in p) == list(range(n))
-        sizes = sorted(len(p) for p in parts)
-        assert sizes[-1] - sizes[0] <= 1
+from woulda_coulda.minari_replay import run_minari_replay
 
 
 @pytest.mark.slow

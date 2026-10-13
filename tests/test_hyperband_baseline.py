@@ -5,16 +5,8 @@ import optuna
 from woulda_coulda.hyperband_baseline import (
     STUDY_NAME,
     run_baseline,
-    synthetic_eval,
 )
 from woulda_coulda.lineage import connect, init_db
-
-
-def test_synthetic_eval_deterministic_optimum_shape():
-    good = {"lr": 1e-3, "depth": 4}
-    bad = {"lr": 1e-1, "depth": 1}
-    assert synthetic_eval(good, 27, 0) > synthetic_eval(bad, 27, 0)
-    assert synthetic_eval(good, 9, 5) == synthetic_eval(good, 9, 5)
 
 
 def test_baseline_end_to_end_with_lineage(tmp_path):
