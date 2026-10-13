@@ -12,7 +12,8 @@ gate reads WEAK), no HPO/OPE method novelty. Gates measure; claims follow.
 ## Layout
 
 - `src/woulda_coulda/lineage.py` — SQLite store (runs/metrics/datasets,
-  WAL, single-writer, idempotent reruns). DB: `~/.feasibility/woulda-coulda/`
+  per-run source/runtime provenance, WAL, single-writer, idempotent reruns).
+  DB: `~/.feasibility/woulda-coulda/`
 - `src/woulda_coulda/replay.py` — synthetic multiprocess replay (spawn
   workers, VmHWM peak-RSS, join-before-drain failure gate)
 - `src/woulda_coulda/minari_replay.py` — Minari sharded replay (episode
@@ -28,7 +29,7 @@ gate reads WEAK), no HPO/OPE method novelty. Gates measure; claims follow.
   + risk-return table
 - `src/woulda_coulda/rank_robustness.py` — re-analysis on recorded values
 - `scripts/run_*.py` — full runs writing `reports/*.md` (see below)
-- `tests/` — 29-test suite: correctness, floors, hashes, gates
+- `tests/` — correctness, data/provenance, OPE and failure-gate checks
 
 ## Results (reports/)
 
