@@ -12,6 +12,10 @@ import queue
 import time
 
 DATASET_ID = "D4RL/antmaze/umaze-v2"
+# fork keeps HDF5 reads cheap on Linux; spawn is the only portable fallback
+# (Windows/macOS default). Chosen explicitly so the context is declared,
+# not inherited from the interpreter default.
+CONTEXT = "fork" if "fork" in mp.get_all_start_methods() else "spawn"
 # Pinned + hash-asserted by tests/test_minari_pick.py::test_umaze_size_and_hash.
 UMAZE_V2_SHA256 = "68eadf8a02f42ec4eec0f3b5ee29317051feb36d93ce629fff702b34159ed669"
 
@@ -43,6 +47,7 @@ def run_minari_replay(
     dataset_id: str,
     n_workers: int = 4,
     episode_indices: list[int] | None = None,
+    timeout_secs: float = 600.0,
 ) -> dict:
     """Replay `episode_indices` (default: all) sharded over workers.
 
@@ -64,16 +69,18 @@ def run_minari_replay(
         [idx[i] for i in shard_indices(len(idx), n_workers, s)]
         for s in range(n_workers)
     ]
-    q: mp.Queue = mp.Queue()
-    procs = [mp.Process(target=_worker, args=(dataset_id, sh, q)) for sh in shards]
+    ctx = mp.get_context(CONTEXT)
+    q: mp.Queue = ctx.Queue()
+    procs = [ctx.Process(target=_worker, args=(dataset_id, sh, q)) for sh in shards]
     t0 = time.time()
+    deadline = t0 + timeout_secs
     for p in procs:
         p.start()
-    # Failure gate: join FIRST (bounded), then drain. Blocking q.get()
-    # before join hangs forever if a worker crashes before put().
-    # Safe here: payloads are tiny tuples (no pipe-buffer deadlock).
+    # Failure gate: join FIRST (bounded by one global deadline), then drain.
+    # Blocking q.get() before join hangs forever if a worker crashes before
+    # put(). Safe here: payloads are tiny tuples (no pipe-buffer deadlock).
     for p in procs:
-        p.join(timeout=600)
+        p.join(timeout=max(0.0, deadline - time.time()))
     wall = time.time() - t0
     results = []
     while True:
@@ -81,10 +88,15 @@ def run_minari_replay(
             results.append(q.get_nowait())
         except queue.Empty:
             break
+    if any(p.is_alive() for p in procs):
+        for p in procs:
+            if p.is_alive():
+                p.terminate()
+        for p in procs:
+            p.join(timeout=30)
+        raise TimeoutError(
+            f"minari worker hung (>{timeout_secs:g}s global deadline)")
     for p in procs:
-        if p.is_alive():
-            p.terminate()
-            raise TimeoutError("minari worker hung (>600s)")
         if p.exitcode != 0:
             raise RuntimeError(f"minari worker exitcode={p.exitcode}")
     if len(results) != len(procs):

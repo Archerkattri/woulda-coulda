@@ -148,7 +148,7 @@ def split_reward_means(splits: dict[str, list[int]]) -> dict[str, float]:
 
 def policy_rank_corr(splits: dict[str, list[int]], lineage_con=None) -> dict:
     """Rank policies by DR value per split; Spearman across split pairs."""
-    from woulda_coulda.lineage import record_metric, record_run
+    from woulda_coulda.lineage import finish_run, record_metric, record_run
     from woulda_coulda.prospective import spearman, split_rank_corr
 
     names = list(POLICIES)
@@ -166,6 +166,7 @@ def policy_rank_corr(splits: dict[str, list[int]], lineage_con=None) -> dict:
                         seed=0, data_hash=DATASET_SHA256,
                         dataset_id=DATASET_ID, split=split, status="ok")
                     record_metric(lineage_con, run_id, "ope_value", pv[p][e])
+                    finish_run(lineage_con, run_id, status="ok")
     return {
         "policies": names,
         "values": values,

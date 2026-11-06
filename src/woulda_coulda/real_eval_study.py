@@ -55,7 +55,7 @@ def make_study(pruner=None) -> optuna.Study:
 def run_real_study(n_trials: int, lineage_con=None, pruner=None) -> dict:
     import json
 
-    from woulda_coulda.lineage import record_metric, record_run
+    from woulda_coulda.lineage import finish_run, record_metric, record_run
 
     study = make_study(pruner=pruner)
     pruner_name = type(study.pruner).__name__
@@ -95,6 +95,7 @@ def run_real_study(n_trials: int, lineage_con=None, pruner=None) -> dict:
                 record_metric(
                     lineage_con, run_id, "wall_secs",
                     float(t.user_attrs.get("wall_secs", 0.0)))
+            finish_run(lineage_con, run_id, status=state)
     best = study.best_trial
     return {
         "study_name": STUDY_NAME,

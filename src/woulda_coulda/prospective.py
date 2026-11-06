@@ -95,7 +95,7 @@ def systems_rank_corr(
     """
     import minari
 
-    from woulda_coulda.lineage import record_metric, record_run
+    from woulda_coulda.lineage import finish_run, record_metric, record_run
 
     if splits is None:
         ds = minari.load_dataset(DATASET_ID)
@@ -114,6 +114,7 @@ def systems_rank_corr(
                     split=split, status="ok")
                 record_metric(
                     lineage_con, run_id, "trans_per_sec", out["trans_per_sec"])
+                finish_run(lineage_con, run_id, status="ok")
     return {
         "configs": list(n_workers_choices),
         "values": values,

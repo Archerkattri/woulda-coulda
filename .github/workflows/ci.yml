@@ -26,7 +26,12 @@ jobs:
           import json
           import sqlite3
 
-          from woulda_coulda.lineage import init_db, record_run
+          from woulda_coulda.lineage import (
+              attempts_for,
+              finish_run,
+              init_db,
+              record_run,
+          )
 
           con = sqlite3.connect(":memory:")
           init_db(con)
@@ -46,5 +51,13 @@ jobs:
           assert provenance["python"]
           assert provenance["packages"]["woulda-coulda"] == "0.1.0"
           assert record_run(con, **args) == run_id
+          finish_run(con, run_id, status="ok")
+          ended, status = con.execute(
+              "SELECT ended_utc, status FROM runs WHERE run_id = ?", (run_id,)
+          ).fetchone()
+          assert ended and status == "ok"
+          attempts = attempts_for(con, run_id)
+          assert len(attempts) == 2, attempts  # one per record_run call
+          assert all(a["ended_utc"] for a in attempts)
           print("Installed-package lineage provenance verified")
           PY

@@ -39,7 +39,7 @@ def make_study() -> optuna.Study:
 def run_baseline(n_trials: int, lineage_con=None) -> dict:
     import json
 
-    from woulda_coulda.lineage import record_metric, record_run
+    from woulda_coulda.lineage import finish_run, record_metric, record_run
 
     study = make_study()
     pruner_json = json.dumps({"name": "HyperbandPruner", **PRUNER_KWARGS}, sort_keys=True)
@@ -71,6 +71,7 @@ def run_baseline(n_trials: int, lineage_con=None) -> dict:
                 trial_number=t.number, pruner_json=pruner_json)
             if t.value is not None:
                 record_metric(lineage_con, run_id, "objective", t.value)
+            finish_run(lineage_con, run_id, status=state)
     best = study.best_trial
     return {
         "study_name": STUDY_NAME,

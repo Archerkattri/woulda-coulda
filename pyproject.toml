@@ -5,7 +5,23 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "woulda-coulda"
 version = "0.1.0"
+description = "CPU-only replay + off-policy evaluation + Hyperband harness"
+readme = "README.md"
 requires-python = ">=3.12"
+# Only the replay/lineage core is a hard dependency; the experiment extras
+# (Minari, Optuna, SCOPE-RL) are opt-in so a clean install stays light.
+dependencies = ["numpy>=2.0"]
+
+[project.optional-dependencies]
+hpo = ["optuna==5.0.0"]
+minari = ["minari[hf,hdf5]>=0.5,<0.6", "pillow", "mujoco"]
+ope = ["scope-rl==0.2.1", "torch"]
+test = ["pytest>=9"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = ["slow: long-running performance floor"]

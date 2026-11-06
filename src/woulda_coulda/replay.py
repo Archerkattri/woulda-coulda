@@ -6,19 +6,28 @@ on this worker topology in slice 2.
 """
 from __future__ import annotations
 
+import ctypes
 import multiprocessing as mp
 import queue
-import resource
+import sys
 import time
+from ctypes import wintypes
 
 import numpy as np
 
 
 def _peak_rss_mb() -> float:
-    # VmHWM from /proc is the only per-process truthful peak: ru_maxrss is
-    # inherited across fork (spawn included: fork+exec preserves the
-    # parent's watermark), and RUSAGE_CHILDREN is a process-lifetime max
-    # over every child's lineage. Both over-report after heavy parents.
+    """Peak resident set of this process in MiB, or 0.0 if unavailable.
+
+    VmHWM from /proc is the only per-process truthful peak: ru_maxrss is
+    inherited across fork (spawn included: fork+exec preserves the
+    parent's watermark), and RUSAGE_CHILDREN is a process-lifetime max
+    over every child's lineage. Both over-report after heavy parents.
+
+    Windows has no ``resource`` module, so peak working set is read via
+    ``GetProcessMemoryInfo`` instead; the harness must import and run
+    there too (see W1 platform support in the release plan).
+    """
     try:
         with open("/proc/self/status") as f:
             for line in f:
@@ -26,7 +35,54 @@ def _peak_rss_mb() -> float:
                     return int(line.split()[1]) / 1024
     except OSError:
         pass
-    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
+
+    if sys.platform == "win32":
+        return _peak_working_set_mb()
+
+    try:
+        import resource
+    except ImportError:  # pragma: no cover - non-Unix, non-Windows
+        return 0.0
+    # Linux reports KiB, macOS reports bytes.
+    divisor = 1024 * 1024 if sys.platform == "darwin" else 1024
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / divisor
+
+
+class _ProcessMemoryCounters(ctypes.Structure):
+    _fields_ = [
+        ("cb", wintypes.DWORD),
+        ("PageFaultCount", wintypes.DWORD),
+        ("PeakWorkingSetSize", ctypes.c_size_t),
+        ("WorkingSetSize", ctypes.c_size_t),
+        ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+        ("QuotaPagedPoolUsage", ctypes.c_size_t),
+        ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+        ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+        ("PagefileUsage", ctypes.c_size_t),
+        ("PeakPagefileUsage", ctypes.c_size_t),
+    ]
+
+
+def _peak_working_set_mb() -> float:
+    counters = _ProcessMemoryCounters()
+    counters.cb = ctypes.sizeof(_ProcessMemoryCounters)
+    get_info = ctypes.windll.psapi.GetProcessMemoryInfo  # type: ignore[attr-defined]
+    # Explicit types matter on 64-bit: the default int conversion truncates
+    # the HANDLE and the call fails with ERROR_INVALID_HANDLE.
+    get_info.argtypes = [
+        wintypes.HANDLE,
+        ctypes.POINTER(_ProcessMemoryCounters),
+        wintypes.DWORD,
+    ]
+    get_info.restype = wintypes.BOOL
+    ok = get_info(
+        ctypes.windll.kernel32.GetCurrentProcess(),  # type: ignore[attr-defined]
+        ctypes.byref(counters),
+        counters.cb,
+    )
+    if not ok:
+        return 0.0
+    return counters.PeakWorkingSetSize / (1024 * 1024)
 
 
 def _worker(seed: int, n: int, obs_dim: int, q: mp.Queue) -> None:
@@ -43,6 +99,7 @@ def run_replay(
     transitions_per_worker: int = 200_000,
     obs_dim: int = 64,
     seed: int = 0,
+    timeout_secs: float = 600.0,
 ) -> dict:
     # Spawn (not fork): workers must not inherit the parent's bulk memory
     # (e.g. Minari datasets held while replaying). Forked workers were
@@ -54,11 +111,12 @@ def run_replay(
         for i in range(n_workers)
     ]
     t0 = time.time()
+    deadline = t0 + timeout_secs
     for p in procs:
         p.start()
-    # Failure gate: join FIRST (bounded), then drain (see minari_replay).
+    # Failure gate: join FIRST (bounded by one global deadline), then drain.
     for p in procs:
-        p.join(timeout=600)
+        p.join(timeout=max(0.0, deadline - time.time()))
     wall = time.time() - t0
     results = []
     while True:
@@ -66,10 +124,16 @@ def run_replay(
             results.append(q.get_nowait())
         except queue.Empty:
             break
+    if any(p.is_alive() for p in procs):
+        # Reap every child, not just the one observed hung: a partial
+        # teardown leaks processes into the next trial.
+        for p in procs:
+            if p.is_alive():
+                p.terminate()
+        for p in procs:
+            p.join(timeout=30)
+        raise TimeoutError(f"replay worker hung (>{timeout_secs:g}s global deadline)")
     for p in procs:
-        if p.is_alive():
-            p.terminate()
-            raise TimeoutError("replay worker hung (>600s)")
         if p.exitcode != 0:
             raise RuntimeError(f"replay worker exitcode={p.exitcode}")
     if len(results) != len(procs):

@@ -13,7 +13,9 @@ gate reads WEAK), no HPO/OPE method novelty. Gates measure; claims follow.
 
 - `src/woulda_coulda/lineage.py` — SQLite store (runs/metrics/datasets,
   per-run source/runtime provenance, WAL, single-writer, idempotent reruns).
-  DB: `~/.feasibility/woulda-coulda/`
+  `runs` is the immutable experiment identity; `run_attempts` records every
+  invocation so a retry keeps earlier evidence, and `finish_run` stamps
+  `ended_utc`/status. DB: `~/.feasibility/woulda-coulda/`
 - `src/woulda_coulda/replay.py` — synthetic multiprocess replay (spawn
   workers, VmHWM peak-RSS, join-before-drain failure gate)
 - `src/woulda_coulda/minari_replay.py` — Minari sharded replay (episode
@@ -45,14 +47,24 @@ gate reads WEAK), no HPO/OPE method novelty. Gates measure; claims follow.
 ## Run
 
 ```bash
-VENV=/home/krishi/.feasibility/venvs/p2proj
-$VENV/bin/pip install -e .
-$VENV/bin/python -m pytest tests/ -q                    # full suite (~2 min)
-$VENV/bin/python scripts/run_slice3_study.py            # real-eval study (~8 min)
-$VENV/bin/python scripts/run_prospective_gates.py       # umaze thirds + bandit
-$VENV/bin/python scripts/run_fourrooms_gates.py         # policy-rank gates (~8 min)
-$VENV/bin/python scripts/run_rank_robustness.py         # re-analysis on lineage
+python -m venv .venv
+. .venv/bin/activate            # Windows: .venv\Scripts\activate
+pip install -e .[test]          # replay + lineage only (no Minari/Optuna)
+pip install -e .[test,hpo]      # adds Optuna studies
+pip install -e .[test,hpo,minari,ope]   # full experiment stack
+
+python -m pytest tests/ -q                    # core suite (~2 min)
+python scripts/run_slice3_study.py            # real-eval study (~8 min)
+python scripts/run_prospective_gates.py       # umaze thirds + bandit
+python scripts/run_fourrooms_gates.py         # policy-rank gates (~8 min)
+python scripts/run_rank_robustness.py         # re-analysis on lineage
 ```
+
+Platform support: `src/woulda_coulda/replay.py` reports peak RSS through
+`VmHWM` on Linux, `GetProcessMemoryInfo` on Windows, and `ru_maxrss`
+elsewhere, so the synthetic harness imports and runs on all three. The
+Minari path selects `fork` where available and `spawn` otherwise; the
+crash-injection gate is fork-only and skips elsewhere.
 
 Pins: `optuna==5.0.0` (fallback 4.9.0, never mix), `scope-rl==0.2.1`,
 `minari>=0.5,<0.6`, torch CPU first. Spec: V4 P2 final (research repo).

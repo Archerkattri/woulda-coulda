@@ -45,6 +45,15 @@ CREATE TABLE IF NOT EXISTS metrics (
   value    REAL NOT NULL,
   PRIMARY KEY (run_id, name)
 );
+CREATE TABLE IF NOT EXISTS run_attempts (
+  attempt_id  INTEGER PRIMARY KEY,
+  run_id      INTEGER NOT NULL REFERENCES runs(run_id),
+  started_utc TEXT NOT NULL,
+  ended_utc   TEXT,
+  status      TEXT NOT NULL,
+  detail      TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_attempts_run ON run_attempts(run_id);
 CREATE TABLE IF NOT EXISTS datasets (
   dataset_id     TEXT PRIMARY KEY,
   sha256         TEXT NOT NULL,
@@ -208,7 +217,62 @@ def record_run(
         (chash, seed, data_hash, split),
     ).fetchone()
     assert row is not None
-    return int(row[0])
+    run_id = int(row[0])
+    # The run row is the immutable experiment identity; this row records the
+    # attempt that just started. A rerun of the same identity therefore keeps
+    # earlier attempt evidence instead of overwriting it.
+    con.execute(
+        """INSERT INTO run_attempts (run_id, started_utc, status)
+           VALUES (?, ?, ?)""",
+        (run_id, utcnow(), "running"),
+    )
+    con.commit()
+    return run_id
+
+
+def finish_run(
+    con: sqlite3.Connection,
+    run_id: int,
+    *,
+    status: str = "ok",
+    detail: str | None = None,
+) -> None:
+    """Close a run and every attempt still open for it.
+
+    ``started_utc`` was always populated but ``ended_utc`` never was, so
+    failure/timeout provenance could not be reconstructed. This is the
+    single place that stamps completion.
+    """
+    now = utcnow()
+    con.execute(
+        "UPDATE runs SET ended_utc = ?, status = ? WHERE run_id = ?",
+        (now, status, run_id),
+    )
+    con.execute(
+        """UPDATE run_attempts SET ended_utc = ?, status = ?,
+           detail = COALESCE(?, detail)
+           WHERE run_id = ? AND ended_utc IS NULL""",
+        (now, status, detail, run_id),
+    )
+    con.commit()
+
+
+def attempts_for(con: sqlite3.Connection, run_id: int) -> list[dict]:
+    rows = con.execute(
+        """SELECT attempt_id, started_utc, ended_utc, status, detail
+           FROM run_attempts WHERE run_id = ? ORDER BY attempt_id""",
+        (run_id,),
+    ).fetchall()
+    return [
+        {
+            "attempt_id": r[0],
+            "started_utc": r[1],
+            "ended_utc": r[2],
+            "status": r[3],
+            "detail": r[4],
+        }
+        for r in rows
+    ]
 
 
 def record_metric(con: sqlite3.Connection, run_id: int, name: str, value: float) -> None:
