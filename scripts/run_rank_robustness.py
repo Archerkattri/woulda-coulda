@@ -13,7 +13,12 @@ from woulda_coulda.minari_ope import (
     DATASET_SHA256,
     split_reward_means,
 )
-from woulda_coulda.prospective import dev_select_final
+from woulda_coulda.prospective import (
+    dev_select_final,
+    format_rank,
+    min_rank,
+    splits_sha256,
+)
 from woulda_coulda.rank_robustness import (
     estimator_ranks,
     load_ope_grid,
@@ -38,19 +43,25 @@ def main() -> None:
         "",
         f"- data: {DATASET_ID} sha {DATASET_SHA256[:16]}...; "
         "values read from lineage (48 ope_value rows), not recomputed",
+        f"- split: seeded whole-episode permutation, sha256 "
+        f"{splits_sha256(splits)[:16]}...",
         f"- split empirical mean returns: "
         + ", ".join(f"{s}={means[s]:.5f}" for s in ("dev", "select", "final")),
         "",
         "## Policy-rank replication per estimator (Spearman)",
         "",
-        "| est | dev/select | select/final | dev/final | min |",
-        "|---|---|---|---|---|",
+        "| est | dev/select | select/final | dev/final | min | undefined |",
+        "|---|---|---|---|---|---|",
     ]
     for e in sorted(ranks):
         sp = ranks[e]["spearman"]
+        diag = ranks[e].get("rank_diagnostics", {})
         lines.append(
-            f"| {e} | {sp['dev_select']:.3f} | {sp['select_final']:.3f} | "
-            f"{sp['dev_final']:.3f} | {min(sp.values()):.3f} |")
+            f"| {e} | {format_rank(sp['dev_select'])} | "
+            f"{format_rank(sp['select_final'])} | "
+            f"{format_rank(sp['dev_final'])} | "
+            f"{format_rank(min_rank(sp.values()))} | "
+            f"{len(diag.get('undefined_pairs', []))} |")
     lines += [
         "",
         "## Uniform-policy validity (PDIS must equal; SNDR/DR via Q-hat)",
@@ -66,16 +77,19 @@ def main() -> None:
             f"{c['max_abs_dev_from_split_mean']:.2e} |")
     lines += [
         "",
-        "Reading: PDIS matches split means to 3e-18 (machine precision) ->",
-        "the padding/pscore/eval-dist machinery is end-to-end valid.",
-        "SNDR/DR deviate ~2e-4 via Q-hat control variates (expected). DM sits",
-        "far below (Ridge Q-hat underfits sparse rewards). PDIS ranks",
-        "replicate best (min 0.816) but TRIVIALLY: fixed-policy values",
-        "are ~0 ties, so the tie structure dominates, not signal. SNDR",
-        "(min 0.0) and DR/DM (min 0.4) do not replicate. No estimator",
-        "replicates INFORMATIVE policy ranks: the bottleneck is SIGNAL",
-        "(3.1% nonzero, 4 coarse policies), not estimator choice. WEAK",
-        "verdict stands, now estimator-robust.",
+        "Reading: PDIS must equal the split empirical means to machine",
+        "precision (padding/pscore/eval-dist plumbing valid). SNDR/DR",
+        "deviate only through the Q-hat control variate; DM sits below both",
+        "because a Ridge reward-to-go fit underfits sparse rewards.",
+        "",
+        "Ranks are reported as `n/a` together with the undefined-pair count:",
+        "a split whose values are constant has no identifiable ordering, and",
+        "the old helper's 1.0 there was an artifact, not agreement. Treat a",
+        "row with undefined pairs as uninformative for that pair.",
+        "",
+        "The bottleneck in this dataset is SIGNAL (sparse rewards, four",
+        "coarse policies), not estimator choice: informative policy ranks",
+        "stay weak. The W1/W2 release claim remains engineering-only.",
         "",
     ]
     rep = "\n".join(lines)

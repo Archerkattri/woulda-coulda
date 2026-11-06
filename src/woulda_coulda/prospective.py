@@ -20,7 +20,10 @@ never a correlation threshold.
 """
 from __future__ import annotations
 
+import hashlib
 import math
+
+import numpy as np
 
 from woulda_coulda.minari_replay import (
     DATASET_ID,
@@ -31,16 +34,31 @@ from woulda_coulda.ope_smoke import TRUTH, run_bandit_ope
 
 ESTIMATORS = ("dm", "pdis", "dr", "sndr")
 SYSTEM_CONFIGS = (1, 2, 3, 4, 6, 8)  # n_workers candidates, all real knobs
+SPLIT_SEED = 7
 
 
-def dev_select_final(n_episodes: int) -> dict[str, list[int]]:
-    """Fixed episode thirds. Final is held out: only final_eval may use it."""
+def dev_select_final(
+    n_episodes: int, seed: int = SPLIT_SEED
+) -> dict[str, list[int]]:
+    """Seeded episode permutation split into dev/select/final thirds.
+
+    Contiguous thirds confound split differences with dataset episode order
+    (collection order, drift, curriculum), so a whole-episode permutation is
+    the default. Final stays held out: only final_eval may use it.
+    """
+    order = np.random.default_rng(seed).permutation(n_episodes)
     bounds = [0, n_episodes // 3, 2 * n_episodes // 3, n_episodes]
     names = ("dev", "select", "final")
     return {
-        name: list(range(bounds[i], bounds[i + 1]))
-        for i, name in enumerate(names)
+        name: sorted(int(i) for i in order[bounds[k]:bounds[k + 1]])
+        for k, name in enumerate(names)
     }
+
+
+def splits_sha256(splits: dict[str, list[int]]) -> str:
+    """Stable digest of an episode split (manifest evidence)."""
+    blob = repr({k: list(v) for k, v in sorted(splits.items())}).encode()
+    return hashlib.sha256(blob).hexdigest()
 
 
 def _ranks(xs: list[float]) -> list[float]:
@@ -59,8 +77,24 @@ def _ranks(xs: list[float]) -> list[float]:
     return ranks
 
 
+def tie_fraction(xs: list[float]) -> float:
+    """Fraction of unordered pairs that tie (0 = all distinct, 1 = constant)."""
+    n = len(xs)
+    if n < 2:
+        return float("nan")
+    counts: dict[float, int] = {}
+    for x in xs:
+        counts[x] = counts.get(x, 0) + 1
+    tied_pairs = sum(c * (c - 1) / 2 for c in counts.values())
+    return float(tied_pairs / (n * (n - 1) / 2))
+
+
 def spearman(a: list[float], b: list[float]) -> float:
-    """Spearman rank correlation (Pearson on average-tie ranks)."""
+    """Spearman on average-tie ranks; NaN when a vector has no ordering.
+
+    A constant vector has no identifiable ranking. Returning 1.0 there
+    (the old behavior) manufactured perfect replication out of no signal.
+    """
     assert len(a) == len(b) and len(a) >= 2
     ra, rb = _ranks(a), _ranks(b)
     n = len(a)
@@ -69,18 +103,49 @@ def spearman(a: list[float], b: list[float]) -> float:
     va = sum((x - ma) ** 2 for x in ra)
     vb = sum((x - mb) ** 2 for x in rb)
     if va == 0 or vb == 0:
-        return 1.0 if va == vb else 0.0
+        return float("nan")
     return cov / math.sqrt(va * vb)
+
+
+def format_rank(value: float) -> str:
+    """Render a rank correlation without pretending NaN is a number."""
+    return "n/a" if value is None or math.isnan(value) else f"{value:.3f}"
+
+
+def min_rank(values) -> float:
+    """Smallest defined correlation; NaN when nothing is defined."""
+    defined = [v for v in values if v is not None and not math.isnan(v)]
+    return min(defined) if defined else float("nan")
+
+
+RANK_PAIRS = (
+    ("dev_select", "dev", "select"),
+    ("select_final", "select", "final"),
+    ("dev_final", "dev", "final"),
+)
 
 
 def split_rank_corr(split_values: dict[str, list[float]]) -> dict[str, float]:
     """Pairwise Spearman over dev/select/final value lists (aligned)."""
-    pairs = (
-        ("dev_select", "dev", "select"),
-        ("select_final", "select", "final"),
-        ("dev_final", "dev", "final"),
-    )
-    return {k: spearman(split_values[x], split_values[y]) for k, x, y in pairs}
+    return {
+        k: spearman(split_values[x], split_values[y])
+        for k, x, y in RANK_PAIRS
+    }
+
+
+def rank_diagnostics(split_values: dict[str, list[float]]) -> dict:
+    """Expose ties/undefined pairs instead of hiding them in a point estimate."""
+    corr = split_rank_corr(split_values)
+    ties = {name: tie_fraction(vals) for name, vals in split_values.items()}
+    return {
+        "undefined_pairs": [
+            pair for pair, value in corr.items() if math.isnan(value)
+        ],
+        "tie_fraction": ties,
+        "constant_splits": [
+            name for name, value in ties.items() if value == 1.0
+        ],
+    }
 
 
 def systems_rank_corr(
@@ -88,10 +153,10 @@ def systems_rank_corr(
     lineage_con=None,
     splits: dict[str, list[int]] | None = None,
 ) -> dict:
-    """Rank worker-count configs by throughput on each Minari third.
+    """Rank worker-count configs by throughput on each Minari split.
 
-    `splits` override exists for fast tests (tiny slices); full runs
-    always use dev_select_final thirds.
+    `splits` override exists for fast tests (tiny slices); full runs use
+    the seeded whole-episode dev/select/final split.
     """
     import minari
 
@@ -118,7 +183,9 @@ def systems_rank_corr(
     return {
         "configs": list(n_workers_choices),
         "values": values,
+        "split_sha256": splits_sha256(splits),
         "spearman": split_rank_corr(values),
+        "rank_diagnostics": rank_diagnostics(values),
     }
 
 
@@ -135,6 +202,7 @@ def estimator_rank_corr(
         "estimators": list(ESTIMATORS),
         "values": values,
         "spearman": split_rank_corr(values),
+        "rank_diagnostics": rank_diagnostics(values),
     }
 
 

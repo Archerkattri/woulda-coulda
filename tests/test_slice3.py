@@ -6,6 +6,8 @@ Correlation THRESHOLDS are never asserted (V4 kill discipline: gates
 measure; claims follow measurements).
 """
 
+import math
+
 import optuna
 
 from woulda_coulda.lineage import connect, init_db
@@ -52,6 +54,7 @@ def test_systems_rank_corr_tiny_mechanics(tmp_path):
     out = systems_rank_corr(n_workers_choices=(1, 2), lineage_con=con, splits=tiny)
     assert set(out["spearman"]) == {"dev_select", "select_final", "dev_final"}
     for v in out["spearman"].values():
-        assert -1.0 <= v <= 1.0
+        assert math.isnan(v) or -1.0 <= v <= 1.0
+    assert "rank_diagnostics" in out
     n_runs = con.execute("SELECT COUNT(*) FROM runs").fetchone()[0]
     assert n_runs == 2 * 3  # configs x splits

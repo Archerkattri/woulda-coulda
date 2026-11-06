@@ -123,7 +123,7 @@ def run_provenance() -> dict:
         ).encode("utf-8")
         digest.update(relative + b"\0" + path.read_bytes() + b"\0")
     if root is not None:
-        for name in ("pyproject.toml", "requirements.txt"):
+        for name in ("pyproject.toml", "requirements.txt", "requirements.lock"):
             path = root / name
             if path.is_file():
                 digest.update(name.encode("utf-8") + b"\0" + path.read_bytes() + b"\0")
@@ -139,6 +139,7 @@ def run_provenance() -> dict:
             [
                 "git", "status", "--porcelain=v1", "--untracked-files=all", "--",
                 "src", "scripts", "pyproject.toml", "requirements.txt",
+                "requirements.lock",
             ],
             cwd=root, text=True, stderr=subprocess.DEVNULL,
         )

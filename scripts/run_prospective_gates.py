@@ -20,6 +20,7 @@ from woulda_coulda.lineage import (
 from woulda_coulda.minari_replay import DATASET_ID, UMAZE_V2_SHA256
 from woulda_coulda.prospective import (
     estimator_rank_corr,
+    format_rank,
     risk_return_table,
     systems_rank_corr,
 )
@@ -58,20 +59,25 @@ def main() -> None:
     sp = sys_out["spearman"]
     gates = (
         "# Prospective live gates (P2 R2)\n\n"
-        "## Systems rank corr (worker-count throughput, Minari thirds)\n\n"
+        "## Systems rank corr (worker-count throughput, Minari splits)\n\n"
         f"- configs: {sys_out['configs']}\n"
+        f"- split sha256: {sys_out.get('split_sha256', 'n/a')[:16]}...\n"
         + "".join(f"- {s}: " + ", ".join(f"{v:.0f}" for v in vals) + " t/s\n"
                   for s, vals in sys_out["values"].items())
-        + f"- spearman dev/select={sp['dev_select']:.3f} "
-        f"select/final={sp['select_final']:.3f} dev/final={sp['dev_final']:.3f}\n\n"
+        + f"- spearman dev/select={format_rank(sp['dev_select'])} "
+        f"select/final={format_rank(sp['select_final'])} "
+        f"dev/final={format_rank(sp['dev_final'])}\n"
+        f"- undefined pairs: "
+        f"{sys_out.get('rank_diagnostics', {}).get('undefined_pairs') or 'none'}\n\n"
         "## Estimator rank corr (|est-truth|, bandit draws)\n\n"
         f"- estimators: {est_out['estimators']}\n"
         + "".join(f"- {s}: " + ", ".join(f"{v:.4f}" for v in vals) + "\n"
                   for s, vals in est_out["values"].items())
-        + "".join(f"- spearman {k}={v:.3f}\n"
+        + "".join(f"- spearman {k}={format_rank(v)}\n"
                   for k, v in est_out["spearman"].items())
         + "\nScope: Minari-fed *policy*-value ranking is BLOCKED (no "
-        "behavior pscores in umaze-v2) and NOT claimed. If any rho ~ 0, "
+        "behavior pscores in umaze-v2) and NOT claimed. `n/a` means the "
+        "values had no identifiable ordering on that split. If any rho ~ 0, "
         "no replay-predicts-fresh claim may be made (V4 kill honored).\n")
     (ROOT / "reports" / "prospective-gates.md").write_text(gates)
 

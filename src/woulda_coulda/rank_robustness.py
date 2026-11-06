@@ -17,13 +17,23 @@ import json
 import math
 import sqlite3
 
-from woulda_coulda.prospective import split_rank_corr
+from woulda_coulda.prospective import rank_diagnostics, split_rank_corr
 
 SPLITS = ("dev", "select", "final")
 
 
-def load_ope_grid(con: sqlite3.Connection, dataset_id: str) -> dict:
-    """{(split, policy): {estimator: value}} from lineage metrics."""
+def load_ope_grid(
+    con: sqlite3.Connection,
+    dataset_id: str,
+    nuisance_prefix: str | None = "crossfit",
+) -> dict:
+    """{(split, policy): {estimator: value}} from lineage metrics.
+
+    Rows recorded by different nuisance protocols must not be mixed: a
+    database that also holds legacy in-slice rows would otherwise let an
+    arbitrary row win. `nuisance_prefix` selects one protocol ("crossfit"
+    by default); pass None only to inspect everything.
+    """
     rows = con.execute(
         """SELECT r.config_json, r.split, m.value FROM runs r
            JOIN metrics m ON m.run_id = r.run_id
@@ -32,6 +42,11 @@ def load_ope_grid(con: sqlite3.Connection, dataset_id: str) -> dict:
     grid: dict[tuple[str, str], dict[str, float]] = {}
     for cfg_json, split, value in rows:
         cfg = json.loads(cfg_json)
+        tag = cfg.get("nuisance")
+        if nuisance_prefix is not None and not (
+            isinstance(tag, str) and tag.startswith(nuisance_prefix)
+        ):
+            continue
         grid.setdefault((split, cfg["policy"]), {})[cfg["estimator"]] = value
     return grid
 
@@ -48,6 +63,7 @@ def estimator_ranks(grid: dict) -> dict[str, dict]:
             "policies": policies,
             "values": values,
             "spearman": split_rank_corr(values),
+            "rank_diagnostics": rank_diagnostics(values),
         }
     return out
 

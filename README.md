@@ -26,9 +26,10 @@ gate reads WEAK), no HPO/OPE method novelty. Gates measure; claims follow.
   throughput over worker counts in the same rung loop (dev only)
 - `src/woulda_coulda/ope_smoke.py` — bandit zoo smoke (exact Q/pscore)
 - `src/woulda_coulda/minari_ope.py` — fourrooms OPE (uniform pscore,
-  per-split Ridge Q-hat, exact-weight padding)
-- `src/woulda_coulda/prospective.py` — rank-correlation gates + Spearman
-  + risk-return table
+  cross-fitted Ridge Q-hat by default, exact-weight padding)
+- `src/woulda_coulda/prospective.py` — seeded whole-episode dev/select/final
+  split, rank-correlation gates (NaN when a split has no ordering), tie
+  diagnostics, and the risk-return table
 - `src/woulda_coulda/rank_robustness.py` — re-analysis on recorded values
 - `scripts/run_*.py` — full runs writing `reports/*.md` (see below)
 - `tests/` — correctness, data/provenance, OPE and failure-gate checks
@@ -38,10 +39,15 @@ gate reads WEAK), no HPO/OPE method novelty. Gates measure; claims follow.
 - `optuna-baseline.md` — R1 synthetic (120 trials, 95 pruned)
 - `slice3-delta.md` — real-eval delta: Hyperband vs unpruned (both pick 4 workers)
 - `prospective-gates.md` — systems ranks 1.00/0.94/0.94; bandit ranks 1.00/0.80/0.80
+  (recorded on contiguous thirds; re-run on the seeded split before citing)
 - `ope-report.md` — risk-return (DR/SNDR ~177 vs PDIS ~130 Sharpe-like)
-- `fourrooms-ope.md` — policy-rank gate: WEAK (rho 0.40/0.40/1.00), DR explosion flagged
+- `fourrooms-ope.md` — policy-rank gate: WEAK (rho 0.40/0.40/1.00), DR explosion
+  flagged (recorded with in-slice Q-hat; the default is now cross-fitted, so
+  re-run before citing)
 - `fourrooms-validation.md` — PDIS/SNDR == split means to 1e-9 (plumbing valid);
-  PDIS ranks replicate trivially (zero-ties); signal, not estimator, is the bottleneck
+  PDIS ranks replicate trivially (zero-ties); signal, not estimator, is the
+  bottleneck. Rank output now reports NaN plus tie fractions instead of
+  treating a constant vector as perfect agreement.
 - `license-check.md` — umaze card has no license field (verified) → CC-BY-4.0 + cite Fu et al. 2020
 
 ## Run
@@ -55,7 +61,7 @@ pip install -e .[test,hpo,minari,ope]   # full experiment stack
 
 python -m pytest tests/ -q                    # core suite (~2 min)
 python scripts/run_slice3_study.py            # real-eval study (~8 min)
-python scripts/run_prospective_gates.py       # umaze thirds + bandit
+python scripts/run_prospective_gates.py       # umaze seeded split + bandit
 python scripts/run_fourrooms_gates.py         # policy-rank gates (~8 min)
 python scripts/run_rank_robustness.py         # re-analysis on lineage
 ```
@@ -68,3 +74,5 @@ crash-injection gate is fork-only and skips elsewhere.
 
 Pins: `optuna==5.0.0` (fallback 4.9.0, never mix), `scope-rl==0.2.1`,
 `minari>=0.5,<0.6`, torch CPU first. Spec: V4 P2 final (research repo).
+`requirements.lock` freezes the resolved experiment stack (80 packages) for
+the extras above; regenerate it on an intentional upgrade.

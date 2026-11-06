@@ -1,9 +1,10 @@
 """FULL fourrooms policy-rank gates into the real lineage DB.
 
-Policy ranks by DR value on dev/select/final thirds (uniform-pscore OPE
-on real MiniGrid data) + full estimator x policy value table.
-Writes reports/fourrooms-ope.md + datasets-table row. ~5-15 min.
+Policy ranks by DR value on the seeded dev/select/final episode split
+(uniform-pscore OPE on real MiniGrid data) + full estimator x policy value
+table. Writes reports/fourrooms-ope.md + datasets-table row. ~5-15 min.
 """
+import math
 from pathlib import Path
 
 import minari
@@ -19,7 +20,12 @@ from woulda_coulda.minari_ope import (
     DATASET_SHA256,
     policy_rank_corr,
 )
-from woulda_coulda.prospective import dev_select_final
+from woulda_coulda.prospective import (
+    dev_select_final,
+    format_rank,
+    min_rank,
+    splits_sha256,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -37,13 +43,16 @@ def main() -> None:
     checkpoint(con)
 
     sp = out["spearman"]
-    min_rho = min(sp.values())
-    if min_rho < 0.2:
+    diag = out["rank_diagnostics"]
+    worst_rho = min_rank(sp.values())
+    if math.isnan(worst_rho):
+        verdict = "UNDEFINED: no identifiable policy ordering on some split"
+    elif worst_rho < 0.2:
         verdict = "KILL: rank corr ~ 0, no claim (V4 kill honored)"
-    elif min_rho < 0.7:
+    elif worst_rho < 0.7:
         verdict = "WEAK: no replay-predicts-fresh policy claim supported"
     else:
-        verdict = "PASS: ranks replicate across thirds"
+        verdict = "PASS: ranks replicate across splits"
     worst = max(
         (abs(out["full"][s][p]["dr"]), s, p)
         for s in ("dev", "select", "final") for p in out["policies"])
@@ -57,13 +66,21 @@ def main() -> None:
         "",
         f"- dataset: {DATASET_ID} (behavior uniform over 7 actions, "
         "pscore=1/7 verified from data)",
-        f"- splits: { {s: len(v) for s, v in splits.items()} } episodes",
+        f"- splits: seeded whole-episode permutation, sha256 "
+        f"{splits_sha256(splits)[:16]}...; "
+        f"{ {s: len(v) for s, v in splits.items()} } episodes",
+        "- nuisance: cross-fitted Q-hat (dev<->select; final trains on "
+        "dev+select only)",
         f"- policies: {out['policies']}",
         "- DR values per split: "
         + "; ".join(f"{s}=" + ",".join(f"{v:.5f}" for v in vals)
                     for s, vals in out["values"].items()),
-        f"- spearman dev/select={sp['dev_select']:.3f} "
-        f"select/final={sp['select_final']:.3f} dev/final={sp['dev_final']:.3f}",
+        f"- spearman dev/select={format_rank(sp['dev_select'])} "
+        f"select/final={format_rank(sp['select_final'])} "
+        f"dev/final={format_rank(sp['dev_final'])}",
+        f"- undefined pairs: {diag['undefined_pairs'] or 'none'}; "
+        "tie fractions "
+        + ", ".join(f"{k}={format_rank(v)}" for k, v in diag["tie_fraction"].items()),
         f"- gate bands: kill<0.2, weak<0.7, pass>=0.7 -> {verdict}",
         f"- DR variance flag: {dr_flag}",
         "",
@@ -80,8 +97,9 @@ def main() -> None:
                 f"{e['dr']:.5f} | {e['sndr']:.5f} |")
     lines += [
         "",
-        "Notes: rewards are sparse (3.1% nonzero episodes); Q-hat is "
-        "per-split Ridge reward-to-go (no cross-split leakage); variable "
+        "Notes: rewards are sparse (3.1% nonzero episodes); Q-hat is a "
+        "cross-fitted Ridge reward-to-go model (each split is scored by a "
+        "model trained on its allowed nuisance episodes only); variable "
         "lengths padded to T=100 with IS weight exactly 1 (see module "
         "docstring for the exactness argument). If rho ~ 0, no "
         "replay-predicts-fresh policy claim may be made (V4 kill honored).",

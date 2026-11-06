@@ -3,6 +3,7 @@ protocol mechanics on tiny slices. Full thirds run lives in
 scripts/run_fourrooms_gates.py. No correlation thresholds asserted."""
 
 import hashlib
+import math
 from pathlib import Path
 
 import numpy as np
@@ -54,7 +55,8 @@ def test_policy_rank_corr_tiny_with_lineage(tmp_path):
     out = policy_rank_corr(splits, lineage_con=con)
     assert set(out["spearman"]) == {"dev_select", "select_final", "dev_final"}
     for v in out["spearman"].values():
-        assert -1.0 <= v <= 1.0
+        assert math.isnan(v) or -1.0 <= v <= 1.0
+    assert "rank_diagnostics" in out
     n_runs = con.execute("SELECT COUNT(*) FROM runs").fetchone()[0]
     assert n_runs == 4 * 4 * 3  # policies x estimators x splits
     row = con.execute(

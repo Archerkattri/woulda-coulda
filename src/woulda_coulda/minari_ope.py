@@ -3,8 +3,10 @@
 Behavior is uniform-random over 7 discrete actions (verified from data:
 each action within 1/7 +/- 0.01) so pscore = 1/7 exactly — no behavior
 model needed. Eval policies are fixed (uniform + always-{left,forward,
-done}); Q-hat is per-split Ridge reward-to-go regression (no cross-split
-leakage; same-data Q-hat is standard for rank protocols).
+done}); Q-hat is a Ridge reward-to-go regression that, by default, is
+cross-fitted: each evaluation split is scored with a model trained only on
+that split's allowed nuisance episodes (final never trains anything). The
+legacy in-slice fit remains available for comparison via cross_fit=False.
 
 Variable episode lengths (9..100) are PADDED to T=100 with reward 0,
 qhat 0, and IS weight exactly 1 (pscore=eval=1 on pads). Padded steps
@@ -68,8 +70,8 @@ def assemble_split(indices: list[int]) -> dict:
     }
 
 
-def fit_qhat(state: np.ndarray, action: np.ndarray, reward: np.ndarray) -> np.ndarray:
-    """Ridge reward-to-go regression -> Q-hat (N, n_actions), gamma=1."""
+def fit_qhat_model(state: np.ndarray, action: np.ndarray, reward: np.ndarray):
+    """Fit the Ridge reward-to-go model on the given state/action/reward rows."""
     from sklearn.linear_model import Ridge
 
     T = EPISODE_LEN
@@ -79,12 +81,21 @@ def fit_qhat(state: np.ndarray, action: np.ndarray, reward: np.ndarray) -> np.nd
         sl = slice(i * T, (i + 1) * T)
         rtg[sl] = np.cumsum(reward[sl][::-1])[::-1]
     onehot = np.eye(N_ACTIONS)[action]
-    reg = Ridge(alpha=1.0).fit(np.concatenate([state, onehot], axis=1), rtg)
+    return Ridge(alpha=1.0).fit(np.concatenate([state, onehot], axis=1), rtg)
+
+
+def predict_qhat(model, state: np.ndarray) -> np.ndarray:
+    """Predict Q-hat (N, n_actions) for arbitrary states with a fitted model."""
     return np.stack(
-        [reg.predict(np.concatenate([state, np.tile(e, (len(state), 1))], axis=1))
+        [model.predict(np.concatenate([state, np.tile(e, (len(state), 1))], axis=1))
          for e in np.eye(N_ACTIONS)],
         axis=1,
     )
+
+
+def fit_qhat(state: np.ndarray, action: np.ndarray, reward: np.ndarray) -> np.ndarray:
+    """Ridge reward-to-go regression -> Q-hat (N, n_actions), gamma=1."""
+    return predict_qhat(fit_qhat_model(state, action, reward), state)
 
 
 def _estimate_all(asm: dict, qhat: np.ndarray, policy_dist: np.ndarray) -> dict:
@@ -119,10 +130,26 @@ def _estimate_all(asm: dict, qhat: np.ndarray, policy_dist: np.ndarray) -> dict:
     }
 
 
-def policy_values(indices: list[int]) -> dict[str, dict[str, float]]:
-    """{policy: {estimator: value}} on one episode slice (Q-hat in-slice)."""
+def policy_values(
+    indices: list[int],
+    nuisance_indices: list[int] | None = None,
+) -> dict[str, dict[str, float]]:
+    """{policy: {estimator: value}} on one episode slice.
+
+    With `nuisance_indices`, the Q-hat model is fitted only on those episodes
+    (cross-fitting): no evaluation episode trains its own nuisance estimate.
+    Without it, the legacy in-slice fit is preserved for comparison.
+    """
     asm = assemble_split(indices)
-    qhat = fit_qhat(asm["state"], asm["action"], asm["reward"])
+    if nuisance_indices is None:
+        qhat = fit_qhat(asm["state"], asm["action"], asm["reward"])
+    else:
+        nuisance = assemble_split(nuisance_indices)
+        qhat = predict_qhat(
+            fit_qhat_model(
+                nuisance["state"], nuisance["action"], nuisance["reward"]),
+            asm["state"],
+        )
     return {p: _estimate_all(asm, qhat, d) for p, d in POLICIES.items()}
 
 
@@ -146,23 +173,61 @@ def split_reward_means(splits: dict[str, list[int]]) -> dict[str, float]:
     return {s: sums[s] / counts[s] for s in splits}
 
 
-def policy_rank_corr(splits: dict[str, list[int]], lineage_con=None) -> dict:
-    """Rank policies by DR value per split; Spearman across split pairs."""
+def nuisance_indices_for(split: str, splits: dict[str, list[int]]) -> list[int]:
+    """Episodes allowed to train the nuisance model for `split`.
+
+    Final data never trains anything; dev/select cross-fit each other.
+    """
+    if split == "dev":
+        return list(splits.get("select", []))
+    if split == "select":
+        return list(splits.get("dev", []))
+    if split == "final":
+        return sorted(list(splits.get("dev", [])) + list(splits.get("select", [])))
+    return []
+
+
+def policy_rank_corr(
+    splits: dict[str, list[int]],
+    lineage_con=None,
+    cross_fit: bool = True,
+) -> dict:
+    """Rank policies by DR value per split; Spearman across split pairs.
+
+    With `cross_fit` (default), each split's Q-hat is fitted only on that
+    split's allowed nuisance episodes, so no evaluation episode trains its
+    own nuisance estimate.
+    """
     from woulda_coulda.lineage import finish_run, record_metric, record_run
-    from woulda_coulda.prospective import spearman, split_rank_corr
+    from woulda_coulda.prospective import (
+        rank_diagnostics,
+        split_rank_corr,
+        splits_sha256,
+    )
 
     names = list(POLICIES)
     values: dict[str, list[float]] = {}
     full: dict[str, dict[str, dict[str, float]]] = {}
+    nuisance: dict[str, str] = {}
     for split, idx in splits.items():
-        pv = policy_values(idx)
+        train_idx = nuisance_indices_for(split, splits) if cross_fit else []
+        if cross_fit and not train_idx:
+            raise ValueError(f"no nuisance episodes available for split {split!r}")
+        pv = policy_values(idx, train_idx or None)
         full[split] = pv
         values[split] = [pv[p]["dr"] for p in names]
+        nuisance[split] = (
+            "crossfit:" + ("dev+select" if split == "final" else
+                           "select" if split == "dev" else "dev")
+            if cross_fit else "in-slice"
+        )
         if lineage_con is not None:
             for p in names:
                 for e in ESTIMATORS:
                     run_id = record_run(
-                        lineage_con, config={"policy": p, "estimator": e},
+                        lineage_con,
+                        config={"policy": p, "estimator": e,
+                                "nuisance": nuisance[split]},
                         seed=0, data_hash=DATASET_SHA256,
                         dataset_id=DATASET_ID, split=split, status="ok")
                     record_metric(lineage_con, run_id, "ope_value", pv[p][e])
@@ -171,6 +236,11 @@ def policy_rank_corr(splits: dict[str, list[int]], lineage_con=None) -> dict:
         "policies": names,
         "values": values,
         "full": full,
+        "split_sha256": splits_sha256(splits),
+        "cross_fit": cross_fit,
+        "nuisance": nuisance,
         "spearman": split_rank_corr(values),
-        "spearman_note": "Spearman over DR policy ranks (n=4 policies).",
+        "rank_diagnostics": rank_diagnostics(values),
+        "spearman_note": "Spearman over DR policy ranks (n=4 policies); "
+                         "NaN means a split had no identifiable ordering.",
     }
