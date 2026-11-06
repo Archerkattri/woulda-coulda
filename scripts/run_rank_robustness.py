@@ -50,18 +50,21 @@ def main() -> None:
         "",
         "## Policy-rank replication per estimator (Spearman)",
         "",
-        "| est | dev/select | select/final | dev/final | min | undefined |",
-        "|---|---|---|---|---|---|",
+        "| est | dev/select | select/final | dev/final | min | undefined | "
+        "max tie frac |",
+        "|---|---|---|---|---|---|---|",
     ]
     for e in sorted(ranks):
         sp = ranks[e]["spearman"]
         diag = ranks[e].get("rank_diagnostics", {})
+        ties = diag.get("tie_fraction", {}) or {}
         lines.append(
             f"| {e} | {format_rank(sp['dev_select'])} | "
             f"{format_rank(sp['select_final'])} | "
             f"{format_rank(sp['dev_final'])} | "
             f"{format_rank(min_rank(sp.values()))} | "
-            f"{len(diag.get('undefined_pairs', []))} |")
+            f"{len(diag.get('undefined_pairs', []))} | "
+            f"{format_rank(max(ties.values())) if ties else 'n/a'} |")
     lines += [
         "",
         "## Uniform-policy validity (PDIS must equal; SNDR/DR via Q-hat)",
@@ -84,8 +87,11 @@ def main() -> None:
         "",
         "Ranks are reported as `n/a` together with the undefined-pair count:",
         "a split whose values are constant has no identifiable ordering, and",
-        "the old helper's 1.0 there was an artifact, not agreement. Treat a",
-        "row with undefined pairs as uninformative for that pair.",
+        "the old helper's 1.0 there was an artifact, not agreement. The",
+        "max-tie-fraction column shows how much of a row's agreement can come",
+        "from ties rather than signal; PDIS values contain exact zeros for",
+        "policies that never reach a goal, so a 1.000 there is not evidence of",
+        "an informative ranking.",
         "",
         "The bottleneck in this dataset is SIGNAL (sparse rewards, four",
         "coarse policies), not estimator choice: informative policy ranks",
@@ -93,7 +99,7 @@ def main() -> None:
         "",
     ]
     rep = "\n".join(lines)
-    (ROOT / "reports" / "fourrooms-validation.md").write_text(rep)
+    (ROOT / "reports" / "fourrooms-validation.md").write_text(rep, encoding="utf-8")
     print(rep)
 
 

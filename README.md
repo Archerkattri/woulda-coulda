@@ -41,13 +41,14 @@ gate reads WEAK), no HPO/OPE method novelty. Gates measure; claims follow.
 - `prospective-gates.md` — systems ranks 1.00/0.94/0.94; bandit ranks 1.00/0.80/0.80
   (recorded on contiguous thirds; re-run on the seeded split before citing)
 - `ope-report.md` — risk-return (DR/SNDR ~177 vs PDIS ~130 Sharpe-like)
-- `fourrooms-ope.md` — policy-rank gate: WEAK (rho 0.40/0.40/1.00), DR explosion
-  flagged (recorded with in-slice Q-hat; the default is now cross-fitted, so
-  re-run before citing)
-- `fourrooms-validation.md` — PDIS/SNDR == split means to 1e-9 (plumbing valid);
-  PDIS ranks replicate trivially (zero-ties); signal, not estimator, is the
-  bottleneck. Rank output now reports NaN plus tie fractions instead of
-  treating a constant vector as perfect agreement.
+- `fourrooms-ope.md` — policy-rank gate: WEAK (rho 0.60/0.80/0.80),
+  DR explosion at (final, always_left); regenerated on the seeded split with
+  cross-fitted Q-hat
+- `fourrooms-validation.md` — PDIS == split means to 1e-18 (plumbing valid);
+  DM/PDIS ranks stable (1.000) but PDIS carries a 0.167 tie fraction and DM
+  is underfit; DR/SNDR replicate at 0.60/0.80/0.80. Signal, not estimator
+  choice, is the bottleneck. Undefined pairs, tie fractions and constant
+  splits are reported instead of being converted to 1.0.
 - `license-check.md` — umaze card has no license field (verified) → CC-BY-4.0 + cite Fu et al. 2020
 
 ## Run

@@ -79,7 +79,7 @@ def main() -> None:
         "behavior pscores in umaze-v2) and NOT claimed. `n/a` means the "
         "values had no identifiable ordering on that split. If any rho ~ 0, "
         "no replay-predicts-fresh claim may be made (V4 kill honored).\n")
-    (ROOT / "reports" / "prospective-gates.md").write_text(gates)
+    (ROOT / "reports" / "prospective-gates.md").write_text(gates, encoding="utf-8")
 
     ope = (
         "# OPE report: bandit zoo smoke + risk-return (P2 R2)\n\n"
@@ -95,8 +95,9 @@ def main() -> None:
         "better risk-adjusted; field framing per SCOPE-RL paper). Exact "
         "Q + exact pscore here, so this guards comparison stability, "
         "not estimator quality under misspecification.\n")
-    (ROOT / "reports" / "ope-report.md").write_text(ope)
-    (ROOT / "reports" / "license-check.md").write_text(license_check())
+    (ROOT / "reports" / "ope-report.md").write_text(ope, encoding="utf-8")
+    (ROOT / "reports" / "license-check.md").write_text(
+        license_check(), encoding="utf-8")
     print(gates)
     print(ope)
 

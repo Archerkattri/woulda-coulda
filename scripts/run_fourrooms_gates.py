@@ -58,7 +58,7 @@ def main() -> None:
         for s in ("dev", "select", "final") for p in out["policies"])
     dr_flag = (
         f"max|DR|={worst[0]:.3f} at ({worst[1]}, {worst[2]})"
-        + (" — EXPLOSION (|DR|>1 on [0,~1]-bounded returns; classic "
+        + (" - EXPLOSION (|DR|>1 on [0,~1]-bounded returns; classic "
            "long-horizon IS variance, SNDR/DM stay contained)"
            if worst[0] > 1 else ""))
     lines = [
@@ -106,7 +106,7 @@ def main() -> None:
         "",
     ]
     rep = "\n".join(lines)
-    (ROOT / "reports" / "fourrooms-ope.md").write_text(rep)
+    (ROOT / "reports" / "fourrooms-ope.md").write_text(rep, encoding="utf-8")
     print(rep)
 
 
