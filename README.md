@@ -38,8 +38,9 @@ gate reads WEAK), no HPO/OPE method novelty. Gates measure; claims follow.
 
 - `optuna-baseline.md` — R1 synthetic (120 trials, 95 pruned)
 - `slice3-delta.md` — real-eval delta: Hyperband vs unpruned (both pick 4 workers)
-- `prospective-gates.md` — systems ranks 1.00/0.94/0.94; bandit ranks 1.00/0.80/0.80
-  (recorded on contiguous thirds; re-run on the seeded split before citing)
+- `prospective-gates.md` — systems ranks 0.77/0.77/1.00 on the seeded split
+  (one timing per config/split, so diagnostic only); bandit estimator ranks
+  1.00/0.80/0.80
 - `ope-report.md` — risk-return (DR/SNDR ~177 vs PDIS ~130 Sharpe-like)
 - `fourrooms-ope.md` — policy-rank gate: WEAK (rho 0.60/0.80/0.80),
   DR explosion at (final, always_left); regenerated on the seeded split with

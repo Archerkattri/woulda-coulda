@@ -8,7 +8,7 @@
 - spearman dev/select=0.600 select/final=0.800 dev/final=0.800
 - undefined pairs: none; tie fractions dev=0.000, select=0.000, final=0.000
 - gate bands: kill<0.2, weak<0.7, pass>=0.7 -> WEAK: no replay-predicts-fresh policy claim supported
-- DR variance flag: max|DR|=1.378 at (final, always_left) — EXPLOSION (|DR|>1 on [0,~1]-bounded returns; classic long-horizon IS variance, SNDR/DM stay contained)
+- DR variance flag: max|DR|=1.378 at (final, always_left) - EXPLOSION (|DR|>1 on [0,~1]-bounded returns; classic long-horizon IS variance, SNDR/DM stay contained)
 
 ## Full estimator x policy values
 
