@@ -33,6 +33,9 @@ gate reads WEAK), no HPO/OPE method novelty. Gates measure; claims follow.
   diagnostics, and the risk-return table
 - `src/woulda_coulda/rank_robustness.py` — re-analysis on recorded values
 - `scripts/run_*.py` — full runs writing `reports/*.md` (see below)
+- `scripts/inspect_fourrooms_dataset.py` — W2 feasibility facts (read-only)
+- `docs/W2-POLICY-BANK.md` — proposed bank/oracle design; oracle blocked on
+  the exact environment source
 - `tests/` — correctness, data/provenance, OPE and failure-gate checks
 
 ## Results (reports/)
@@ -48,6 +51,9 @@ gate reads WEAK), no HPO/OPE method novelty. Gates measure; claims follow.
 - `fourrooms-ope.md` — policy-rank gate: WEAK (rho 0.60/0.80/0.80),
   DR explosion at (final, always_left); regenerated on the seeded split with
   cross-fitted Q-hat
+- `fourrooms-dataset-facts.md` — measured dataset constraints for W2: 8.9% of
+  view-action keys are aliased, reward obeys `1 - 0.9*t/100`, 89.9% final-key
+  coverage, stateless policies cannot be informative
 - `fourrooms-validation.md` — PDIS == split means to 1e-18 (plumbing valid);
   DM/PDIS ranks stable (1.000) but PDIS carries a 0.167 tie fraction and DM
   is underfit; DR/SNDR replicate at 0.60/0.80/0.80. Signal, not estimator
