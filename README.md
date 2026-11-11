@@ -19,11 +19,12 @@ gate reads WEAK), no HPO/OPE method novelty. Gates measure; claims follow.
 - `src/woulda_coulda/replay.py` — synthetic multiprocess replay (spawn
   workers, VmHWM peak-RSS, join-before-drain failure gate)
 - `src/woulda_coulda/minari_replay.py` — Minari sharded replay (episode
-  subsets, timing, HDF5-safe fork)
+  subsets, timing, HDF5-safe fork/spawn, testable join-drain failure gate)
 - `src/woulda_coulda/hyperband_baseline.py` — R1 synthetic-bell study
   (120 trials, seed 123)
 - `src/woulda_coulda/real_eval_study.py` — slice-3 study: real Minari
-  throughput over worker counts in the same rung loop (dev only)
+  throughput over worker counts in the same rung loop (nested rungs from the
+  seeded dev split, digest recorded per run)
 - `src/woulda_coulda/ope_smoke.py` — bandit zoo smoke (exact Q/pscore)
 - `src/woulda_coulda/minari_ope.py` — fourrooms OPE (uniform pscore,
   cross-fitted Ridge Q-hat by default, exact-weight padding)
@@ -37,7 +38,9 @@ gate reads WEAK), no HPO/OPE method novelty. Gates measure; claims follow.
 ## Results (reports/)
 
 - `optuna-baseline.md` — R1 synthetic (120 trials, 95 pruned)
-- `slice3-delta.md` — real-eval delta: Hyperband vs unpruned (both pick 4 workers)
+- `slice3-delta.md` — real-eval delta: Hyperband vs unpruned on the seeded
+  dev split (both pick 2 workers; single run, identical wall clock, no
+  pruning-advantage claim either way)
 - `prospective-gates.md` — systems ranks 0.77/0.77/1.00 on the seeded split
   (one timing per config/split, so diagnostic only); bandit estimator ranks
   1.00/0.80/0.80
@@ -62,7 +65,7 @@ pip install -e .[test,hpo]      # adds Optuna studies
 pip install -e .[test,hpo,minari,ope]   # full experiment stack
 
 python -m pytest tests/ -q                    # core suite (~2 min)
-python scripts/run_slice3_study.py            # real-eval study (~8 min)
+python scripts/run_slice3_study.py            # real-eval study (~5 min)
 python scripts/run_prospective_gates.py       # umaze seeded split + bandit
 python scripts/run_fourrooms_gates.py         # policy-rank gates (~8 min)
 python scripts/run_rank_robustness.py         # re-analysis on lineage

@@ -43,6 +43,50 @@ def _worker(dataset_id: str, indices: list[int], q: mp.Queue) -> None:
     q.put((len(indices), transitions, reward_sum))
 
 
+def _collect_worker_results(
+    procs,
+    q,
+    deadline: float,
+    *,
+    label: str = "worker",
+    timeout_secs: float | None = None,
+) -> list:
+    """Join first (one global deadline), then drain; never block on the queue.
+
+    Extracted from `run_minari_replay` so the crash/timeout path can be
+    tested on spawn platforms, where a worker target cannot be
+    monkeypatched from the parent. Raises instead of hanging when a worker
+    dies, exits non-zero, or never reports.
+    """
+    for p in procs:
+        p.join(timeout=max(0.0, deadline - time.time()))
+    results = []
+    while True:
+        try:
+            results.append(q.get_nowait())
+        except queue.Empty:
+            break
+    if any(p.is_alive() for p in procs):
+        for p in procs:
+            if p.is_alive():
+                p.terminate()
+        for p in procs:
+            p.join(timeout=30)
+        suffix = (
+            f" (>{timeout_secs:g}s global deadline)"
+            if timeout_secs is not None
+            else " past the global deadline"
+        )
+        raise TimeoutError(f"{label} hung{suffix}")
+    for p in procs:
+        if p.exitcode != 0:
+            raise RuntimeError(f"{label} exitcode={p.exitcode}")
+    if len(results) != len(procs):
+        raise RuntimeError(
+            f"{label} result shortfall: {len(results)}/{len(procs)}")
+    return results
+
+
 def run_minari_replay(
     dataset_id: str,
     n_workers: int = 4,
@@ -79,29 +123,10 @@ def run_minari_replay(
     # Failure gate: join FIRST (bounded by one global deadline), then drain.
     # Blocking q.get() before join hangs forever if a worker crashes before
     # put(). Safe here: payloads are tiny tuples (no pipe-buffer deadlock).
-    for p in procs:
-        p.join(timeout=max(0.0, deadline - time.time()))
+    results = _collect_worker_results(
+        procs, q, deadline, label="minari worker", timeout_secs=timeout_secs
+    )
     wall = time.time() - t0
-    results = []
-    while True:
-        try:
-            results.append(q.get_nowait())
-        except queue.Empty:
-            break
-    if any(p.is_alive() for p in procs):
-        for p in procs:
-            if p.is_alive():
-                p.terminate()
-        for p in procs:
-            p.join(timeout=30)
-        raise TimeoutError(
-            f"minari worker hung (>{timeout_secs:g}s global deadline)")
-    for p in procs:
-        if p.exitcode != 0:
-            raise RuntimeError(f"minari worker exitcode={p.exitcode}")
-    if len(results) != len(procs):
-        raise RuntimeError(
-            f"minari worker result shortfall: {len(results)}/{len(procs)}")
     episodes, transitions, reward_sum = 0, 0, 0.0
     for e, t, r in results:
         episodes += e
