@@ -155,25 +155,47 @@ As implemented:
 - Q-hat is fitted on dev+select and applied to final; final never trains.
 - No policy's oracle data is used to fit Q-hat or to choose the bank.
 
-## 5. Acceptance statistics (proposed)
+## 5. Acceptance statistics (as run)
 
-- Oracle value per policy: mean return over independent rollouts, with a
-  one-sided or two-sided 95% interval from the rollout distribution.
-- Simultaneous coverage across policies and pairs: max-statistic bootstrap
-  over rollouts, or Bonferroni-adjusted Welch intervals; report which rule was
-  used and why.
-- Distinguishable pair: the simultaneous 95% interval for `v_i - v_j`
-  excludes 0. The prerequisite check is the fraction of distinguishable pairs
-  among all `k(k-1)/2`; W2 requires at least 20% before any selector
-  comparison.
-- Report, per regime: regret of the selected policy, OPE error against the
-  oracle, interval coverage, tie fraction, ESS/weight diagnostics, abstention
-  rate, episodes/rollouts, and CPU cost.
+- Oracle value per policy: mean undiscounted return over 5,000 independent
+  rollouts with common random numbers across policies.
+- Simultaneity: one paired max-statistic bootstrap over all 36 policy pairs
+  (2,000 resamples, 95% quantile of the studentized maximum). Critical value
+  **2.999**. Bonferroni was the alternative; the max-statistic rule was chosen
+  because it exploits the strong positive dependence between paired policy
+  differences and is uniformly tighter here.
+- Distinguishable pair: `|v_i - v_j| > crit * se(v_i - v_j)`. The prerequisite
+  is the fraction of distinguishable pairs among all `k(k-1)/2 = 36`; W2
+  requires at least 20%.
 
-With a 3% hit rate a 5,000-rollout mean has standard error about 0.0024, so
-the bank must contain policies whose values differ by substantially more than
-0.005; the goal-seeking family is expected to clear that, the stateless family
-is not.
+Measured: **32/36 pairs distinguishable (0.889)**, so the bank is informative
+under the preregistered rule. The four indistinguishable pairs are
+`wall_follow_left` vs `wall_follow_right`, `sweeper` vs `sweeper_noisy`,
+`uniform` vs `wall_follow_left`, and `uniform` vs `wall_follow_right` — i.e.
+the degenerate spinners and the two `sweeper` mixtures, exactly the members
+whose values coincide by construction.
+
+| Policy | Oracle value | 95% simultaneous half-width |
+|---|---:|---:|
+| `goal_seek_noisy` | 0.3026 | 0.0172 |
+| `goal_seek` | 0.2934 | 0.0177 |
+| `near_behavior` | 0.1943 | 0.0137 |
+| `sweeper` | 0.1117 | 0.0117 |
+| `sweeper_noisy` | 0.1116 | 0.0113 |
+| `perturbed_goal_seek` | 0.0839 | 0.0101 |
+| `wall_follow_right` | 0.0229 | 0.0058 |
+| `wall_follow_left` | 0.0229 | 0.0058 |
+| `uniform` | 0.0188 | 0.0048 |
+
+The earlier precision estimate was right in scale: with a ~3% hit rate the
+5,000-rollout standard error is about 0.002, and the bank's members differ by
+0.005 to 0.28, so the separation is limited by the bank, not by Monte Carlo
+noise. Note the ordering is not the intuitive one — `goal_seek_noisy` (floor
+0.2) beats `goal_seek` (floor 0.05), which is consistent with noise helping
+the agent escape the left-turn fallback; the pair is distinguishable.
+
+Per-regime reporting (regret, interval coverage, abstention) still belongs to
+the selector comparison, which has not been run.
 
 ## 6. What is blocked
 

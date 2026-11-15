@@ -57,6 +57,20 @@ gate reads WEAK), no HPO/OPE method novelty. Gates measure; claims follow.
 - `fourrooms-dataset-facts.md` — measured dataset constraints for W2: 8.9% of
   view-action keys are aliased, reward obeys `1 - 0.9*t/100`, 89.9% final-key
   coverage, stateless policies cannot be informative
+- `fourrooms-simulator-validation.md` — the pinned simulator **is** the
+  generating environment: 10,174/10,174 logged episodes replay exactly
+  (every frame, direction, reward and termination step) from the same reset
+  seed with the logged actions; oracle seed overlap 0
+- `fourrooms-oracle.json` — 5,000-rollout oracle for the 9-member bank:
+  `goal_seek_noisy` 0.3026, `goal_seek` 0.2934, `near_behavior` 0.1943,
+  `sweeper` 0.1117, `perturbed_goal_seek` 0.0839, spinners ~0.023,
+  `uniform` 0.0188; 32/36 pairs distinguishable (0.889) at a 95% simultaneous
+  max-statistic critical value of 2.999
+- `fourrooms-policy-bank.md` — OPE against that oracle: **null result for the
+  gate.** ESS collapses to ~1 for six members, PDIS → 0, DR goes negative
+  (-1.006) because per-decision weights reach 6e5, and the best rank
+  correlation is SNDR 0.683 (DR -0.083). The bank is informative but not
+  estimable from uniform behaviour at horizon 100
 - `fourrooms-validation.md` — PDIS == split means to 1e-18 (plumbing valid);
   DM/PDIS ranks stable (1.000) but PDIS carries a 0.167 tie fraction and DM
   is underfit; DR/SNDR replicate at 0.60/0.80/0.80. Signal, not estimator
