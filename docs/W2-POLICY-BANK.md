@@ -1,11 +1,15 @@
-# W2 policy bank and oracle: proposed design
+# W2 policy bank and oracle: design and status
 
-Status: **proposal, not an implemented gate.** No policy values have been
-estimated, no oracle has been run, and no owner decision has been taken. This
-document turns the W2 gate ("build an informative policy bank and independent
-oracle evaluations") into a concrete design plus the measured constraints that
-shape it. The measurements are reproducible with
-`scripts/inspect_fourrooms_dataset.py` and are recorded in
+Status: **bank implemented, simulator validated, oracle run.** The bank lives
+in `src/woulda_coulda/policy_bank.py` (9 members, exact `pi(a|s)`); the oracle
+is `scripts/run_w2_oracle.py`; the OPE comparison is `scripts/run_w2_ope.py`.
+Results are in `reports/fourrooms-policy-bank.md` and the simulator validation
+in `reports/fourrooms-simulator-validation.md`. Two owner decisions are still
+open (licensing terms, release scope) — see section 6. Nothing here is a W2
+pass: the gate's selector-comparison half has not been run.
+
+The measured dataset constraints that shape the design are reproducible with
+`scripts/inspect_fourrooms_dataset.py` and recorded in
 `reports/fourrooms-dataset-facts.md`.
 
 ## 1. What the logged data supports
@@ -46,60 +50,109 @@ Monte Carlo uncertainty into every comparison.
 | C. No oracle | Report rank correlations only | Leaves W2 open; current state |
 
 Option A needs the environment source pinned to the version that produced the
-dataset. The validation protocol before any value is used:
+dataset. That version is identified: the minari D4RL generation scripts pin
+`minigrid==2.3.1` for this dataset, and the pinned environment is
+`MiniGrid-FourRooms-v0` with `np.random.seed(42)` and
+`env.action_space.sample()`.
 
-1. Generate 10,000 episodes of the uniform-random policy in the simulator.
-2. Compare with the logged random policy on: episode-length distribution
-   (share at 100 steps), nonzero-reward rate (0.0315%), the reward-vs-step law,
-   action marginals, direction marginals, and the number of distinct start
-   views (1,857).
-3. Accept only if every statistic lies inside a preregistered tolerance
-   (e.g. each marginal within sampling error at 10,000 episodes, reward rate
-   within its binomial interval).
-4. Freeze the simulator revision and record it in the manifest.
+### 2a. Validation actually used: exact replay
 
-If no matching simulator can be recovered, W2 stays open; substituting a model
-or the logged data would make the oracle and the selector share evidence.
+A distributional comparison was the original plan, but a stronger check is
+available and was used instead. MiniGrid is deterministic given the reset seed
+and the actions, and the generation script draws its reset seeds from a
+`RandomState(42)` stream, one draw per episode. So the logged episode can be
+*replayed*: reset the simulator with that seed, feed it the logged actions, and
+compare the whole stream.
 
-## 3. Policy bank (proposed)
+`scripts/export_fourrooms_replay_fixture.py` exports per-episode lengths,
+actions and digests of the observation/direction/reward streams plus the
+`RandomState(42)` seed stream; `scripts/validate_fourrooms_simulator.py` runs
+the replay. Result: **60/60 checked episodes match exactly** on observations
+(every 7x7x3 frame), directions, rewards and termination step. A first pass
+with 5 episodes passed as well, and the fixture plumbing is tested at that
+size.
 
-Smoke bank (already implemented, kept for continuity): `uniform`,
-`always_left`, `always_forward`, `always_done`.
+One earlier measurement is superseded and should not be reused: a
+"start-view support overlap" test reported 41.7% overlap (58.8% under dihedral
+transforms) and was read as "the map differs". That reading was wrong. The
+support of start views is large (~1,850 distinct views), so two independent
+samples of that size overlap only partially by construction; the statistic was
+never a valid equality test. The underlying discrepancy was the *action* RNG
+differing across gymnasium versions, which exact replay removes.
 
-Informative bank, all state-dependent on `(view, direction)` and all with an
-explicit `pi(a|s)` so importance weights are exact:
+Scope of the claim: the simulator reproduces the environment semantics for the
+checked episodes. It does not validate dataset provenance, licensing, or the
+behaviour-policy claim, and exact replay would not be available for a
+stochastic environment without recorded seeds.
 
-- `goal_seek`: if the goal cell is visible, turn toward it and move; otherwise
-  follow the wall on a fixed side.
-- `wall_follower_left`, `wall_follower_right`: deterministic wall-following.
-- `sweeper`: forward until blocked, turn, repeat (boustrophedon).
-- `room_biased`: direction-biased walk with a fixed categorical preference.
-- `goal_seek_noisy`: `0.9 * goal_seek + 0.1 * uniform`.
-- `sweeper_noisy`: `0.9 * sweeper + 0.1 * uniform`.
-- `perturbed_goal_seek`: `goal_seek` with the turn preference reversed (a
-  deliberate suboptimal perturbation).
-- `near_behavior`: `0.7 * uniform + 0.3 * goal_seek`, the stochastic
-  near-behaviour member the plan asks for.
+## 3. Policy bank (implemented)
 
-Every policy has a uniform floor of at least 0.05 (or is an explicit mixture),
-so logged overlap is guaranteed and `pi(a|s)` is computable in closed form.
-Deterministic-only policies are excluded from the primary bank because their
-importance weights are zero wherever the logged action differs.
+`src/woulda_coulda/policy_bank.py`. Every member is a function of the
+egocentric 7x7 view alone, so `pi(a|s)` is exact and can be evaluated both on
+logged observations and in the simulator. The view geometry was verified
+against the environment: the agent cell is `[3, 6]`, forward `[3, 5]`, left
+`[2, 6]`, right `[4, 6]`, with the array indexed `[x, y]`.
+
+The nine preregistered members, in bank order:
+
+| Member | Base rule | Uniform floor |
+|---|---|---|
+| `uniform` | logged behaviour, 1/7 each | 1.0 |
+| `goal_seek` | BFS to a visible goal, left-wall fallback | 0.05 |
+| `goal_seek_noisy` | same base, noisier | 0.2 |
+| `perturbed_goal_seek` | goal seek with turns reversed | 0.05 |
+| `wall_follow_left` | turn left whenever the left cell is open, else forward, else right | 0.05 |
+| `wall_follow_right` | mirror image | 0.05 |
+| `sweeper` | forward until blocked, then turn | 0.05 |
+| `sweeper_noisy` | same base, noisier | 0.2 |
+| `near_behavior` | `0.7 * uniform + 0.3 * goal_seek` | 0.7 |
+
+`pi(a|s) = (1 - eps) * 1{a = base(s)} + eps / 7`. `uniform` is kept as the
+behaviour reference. `perturbed_goal_seek` is the deliberate suboptimal
+control; `near_behavior` is the stochastic near-behaviour member the plan asks
+for. The two `_noisy` members exist to give the bank a middle overlap regime
+between the near-deterministic and the near-behaviour extremes.
+
+One caveat on the two `wall_follow_*` members, measured after implementation:
+a true hand-on-wall follower needs a turn-then-move primitive, and this bank
+emits exactly one action per decision so that `pi(a|s)` stays a pure function
+of the view. The implemented rule ("turn toward the open side, else forward")
+therefore degenerates: in 50 simulated episodes it moves on only 6.5% of steps
+and visits 7.2 distinct cells per episode, i.e. it spins in open space. The
+name is kept because the bank is frozen and the oracle manifest records its
+source hash, but the report describes them as memoryless turn-when-open rules
+and treats them as degenerate controls, not as wall followers. `sweeper`
+(forward whenever possible: 72.4% move rate, 36.1 cells/episode) is the
+member that actually explores.
+
+Two changes from the earlier proposal, both made before any oracle value was
+seen: the floors moved from 0.1 to 0.05 (a 0.1 floor made the "noisy" and base
+members identical in value at 200 episodes, so the bank had fewer distinct
+members than it appeared to), and the member names follow the code.
 
 Freezing rules: bank membership, policy code hash, mixture weights and seeds
-are fixed before any selector sees values. Adding a policy after seeing oracle
-values is a new study, not a bank extension.
+are fixed before any selector sees values. The bank source sha256 is recorded
+in the oracle manifest. Adding a policy after seeing oracle values is a new
+study, not a bank extension.
+
+Tests: `tests/test_policy_bank.py`, 15 cases — bank order and names, exact
+distributions with the declared floor, BFS directions, no planning through
+unseen cells, wall-follow rules, empirical sampling matching `pi(a|s)` to 0.01
+over 20,000 draws, and the perturbation reversing turns.
+
 
 ## 4. Splits, seeds and independence
 
-- Episode roles: 60/20/20 train/selection/final over the seeded permutation;
-  the current 1/3-1/3-1/3 split can be kept for continuity, but the plan's
-  60/20/20 is the proposed default for the bank study.
-- Oracle rollouts use collection seeds disjoint from every logged episode and
-  from selector tuning; rollouts per policy are frozen in advance (start with
-  5,000 and increase only by the preregistered precision rule).
-- Nuisance models are fitted on train only, cross-fitted by episode for
-  selection and final exactly as `policy_rank_corr` does today.
+As implemented:
+
+- Episodes: the existing seeded whole-episode permutation in thirds
+  (dev/select/final), kept for continuity with `fourrooms-ope.md` and
+  `fourrooms-validation.md` rather than switching to 60/20/20 mid-study. The
+  digest is recorded in the report.
+- Oracle rollouts use reset seeds `20261111 + i`, disjoint from the dataset's
+  `RandomState(42)` seed stream (checked overlap 0 in the validation report),
+  with common random numbers across policies.
+- Q-hat is fitted on dev+select and applied to final; final never trains.
 - No policy's oracle data is used to fit Q-hat or to choose the bank.
 
 ## 5. Acceptance statistics (proposed)
@@ -124,15 +177,30 @@ is not.
 
 ## 6. What is blocked
 
-- Exact environment source and its licence/data terms (owner/data maintainer).
-- Logger semantics beyond the documented uniform behaviour (data owner).
-- Platform promise: the simulator must run on the supported OS; the current
-  replay stack is Windows-tested.
-- Whether the bank study is in release scope at all (owner).
+- Environment and dataset licensing terms, and whether the bank study is in
+  release scope (owner). The code and the validation run locally either way;
+  these decisions gate publication, not execution.
+- Logger semantics beyond the documented uniform behaviour (data owner). The
+  `pscore = 1/7` assumption is inherited from the documented random behaviour
+  and is not independently verified from the data.
+- Platform promise: the simulator must run on a supported OS. It is pinned to
+  `minigrid==2.3.1`, which is installed and exercised here on Windows.
 
-## 7. First implementation step
+## 7. What was done, and what is next
 
-Pin the exact FourRooms environment, run the validation protocol in section 2,
-and only then implement the bank and oracle. Until the simulator passes
-validation, the honest W2 status is "prerequisite measured, oracle blocked",
-not "policy bank in progress".
+Done: pinned and identified the generating environment; validated it by exact
+replay; implemented the bank with exact `pi(a|s)` and its tests; built the
+oracle with paired max-statistic intervals and disjoint seeds; built the
+OPE-versus-oracle comparison on the existing seeded split.
+
+Next, in order:
+
+1. Owner decisions on licensing and release scope (section 6).
+2. A repetition study for the OPE values. The current OPE numbers are a single
+   seeded split with no repetition intervals, so they are diagnostics only.
+3. A selector comparison on the bank — the actual W2 gate — only if the
+   overlap diagnostics show at least one regime where the bank is estimable.
+   The measured overlap cliff (section 5 of
+   `reports/fourrooms-policy-bank.md`) suggests a shorter horizon or a
+   near-behaviour bank is the right regime, not this one.
+

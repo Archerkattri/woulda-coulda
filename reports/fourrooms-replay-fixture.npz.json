@@ -1,0 +1,8 @@
+{
+ "dataset_id": "D4RL/minigrid/fourrooms-random-v0",
+ "dataset_sha256": "579acffbdc615f05cfbe15b727304a64402e2cbba36ff4a8db84fe6a9f341bf3",
+ "episodes": 10174,
+ "steps": 1000070,
+ "generation_seed": 42,
+ "fixture": "C:\\Users\\krishi\\Documents\\research\\woulda-coulda\\reports\\fourrooms-replay-fixture.npz"
+}

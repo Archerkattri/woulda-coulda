@@ -16,6 +16,7 @@ dependencies = ["numpy>=2.0"]
 hpo = ["optuna==5.0.0"]
 minari = ["minari[hf,hdf5]>=0.5,<0.6", "pillow", "mujoco"]
 ope = ["scope-rl==0.2.1", "torch"]
+sim = ["minigrid==2.3.1"]
 test = ["pytest>=9"]
 
 [tool.setuptools.packages.find]

@@ -28,6 +28,9 @@ gate reads WEAK), no HPO/OPE method novelty. Gates measure; claims follow.
 - `src/woulda_coulda/ope_smoke.py` — bandit zoo smoke (exact Q/pscore)
 - `src/woulda_coulda/minari_ope.py` — fourrooms OPE (uniform pscore,
   cross-fitted Ridge Q-hat by default, exact-weight padding)
+- `src/woulda_coulda/policy_bank.py` — state-dependent FourRooms policies
+  with exact `pi(a|s)` from the 7x7 view (goal seek, wall followers, sweeper,
+  epsilon-mixtures)
 - `src/woulda_coulda/prospective.py` — seeded whole-episode dev/select/final
   split, rank-correlation gates (NaN when a split has no ordering), tie
   diagnostics, and the risk-return table
@@ -68,7 +71,7 @@ python -m venv .venv
 . .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -e .[test]          # replay + lineage only (no Minari/Optuna)
 pip install -e .[test,hpo]      # adds Optuna studies
-pip install -e .[test,hpo,minari,ope]   # full experiment stack
+pip install -e .[test,hpo,minari,ope,sim]   # full experiment stack
 
 python -m pytest tests/ -q                    # core suite (~2 min)
 python scripts/run_slice3_study.py            # real-eval study (~5 min)

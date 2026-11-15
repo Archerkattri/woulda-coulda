@@ -40,12 +40,17 @@ def _flat_state(ep) -> np.ndarray:
     return np.concatenate([img.reshape(len(img), -1), d], axis=1)
 
 
-def assemble_split(indices: list[int]) -> dict:
-    """Padded flat arrays for scope-rl + state features for Q-hat."""
+def assemble_split(indices: list[int], keep_images: bool = False) -> dict:
+    """Padded flat arrays for scope-rl + state features for Q-hat.
+
+    With `keep_images`, the raw 7x7x3 views are kept too (padded like the
+    other arrays) so state-dependent policies can be evaluated on the same
+    decision states.
+    """
     import minari
 
     ds = minari.load_dataset(DATASET_ID)
-    acts, rews, feats, lens = [], [], [], []
+    acts, rews, feats, lens, imgs = [], [], [], [], []
     for ep in ds.iterate_episodes(episode_indices=indices):
         a = np.asarray(ep.actions).reshape(-1)
         r = np.asarray(ep.rewards, dtype=float).reshape(-1)
@@ -61,13 +66,22 @@ def assemble_split(indices: list[int]) -> dict:
         acts.append(a)
         rews.append(r)
         feats.append(s)
-    return {
+        if keep_images:
+            img = np.asarray(ep.observations["image"], dtype=np.uint8)[:len(ep.actions)]
+            if pad:
+                img = np.concatenate(
+                    [img, np.zeros((pad,) + img.shape[1:], dtype=np.uint8)])
+            imgs.append(img)
+    out = {
         "action": np.concatenate(acts),
         "reward": np.concatenate(rews),
         "state": np.concatenate(feats),
         "lengths": np.array(lens, dtype=int),
         "n_traj": len(indices),
     }
+    if keep_images:
+        out["images"] = np.concatenate(imgs)
+    return out
 
 
 def fit_qhat_model(state: np.ndarray, action: np.ndarray, reward: np.ndarray):
@@ -114,7 +128,14 @@ def _estimate_all(asm: dict, qhat: np.ndarray, policy_dist: np.ndarray) -> dict:
     for i, L in enumerate(asm["lengths"]):
         is_pad[i * T:i * T + int(L)] = False
     pscore = np.where(is_pad, 1.0, PSCORE)
-    evald = np.tile(policy_dist, (n, 1))
+    if np.ndim(policy_dist) == 1:
+        evald = np.tile(policy_dist, (n, 1))
+    else:
+        evald = np.array(policy_dist, dtype=float, copy=True)
+        if evald.shape != (n, N_ACTIONS):
+            raise ValueError(
+                f"policy_dist must be ({N_ACTIONS},) or ({n}, {N_ACTIONS}), "
+                f"got {evald.shape}")
     evald[is_pad] = np.eye(N_ACTIONS)[asm["action"][is_pad]]
     qhat = qhat.copy()
     qhat[is_pad] = 0.0
