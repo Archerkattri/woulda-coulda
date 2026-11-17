@@ -76,3 +76,5 @@ Two details are worth recording because they are easy to misread:
 - Does not establish: that the OPE numbers are stable across repetitions, that the bank is optimal or complete, or that a different estimator family would fail the same way.
 
 The honest reading is that the bank is informative (the oracle separates it) but not estimable from uniform behaviour at a 100-step horizon. The next instrument is a regime where it is: a shorter horizon, behaviour-aware logging, or a bank whose members stay near the behaviour policy.
+
+The first of those three is priced in `reports/fourrooms-overlap-horizon.md`: no member keeps 1% of the sample past H=2 except `near_behavior` (H=15), and none but `near_behavior` reaches 10% past H=1. A shorter horizon therefore means the first one to three decisions of an episode, not the episode return measured here.

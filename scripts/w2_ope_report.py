@@ -179,5 +179,12 @@ def render(summary: dict, oracle: dict) -> str:
         "shorter horizon, behaviour-aware logging, or a bank whose members "
         "stay near the behaviour policy.",
         "",
+        "The first of those three is priced in "
+        "`reports/fourrooms-overlap-horizon.md`: no member keeps 1% of the "
+        "sample past H=2 except `near_behavior` (H=15), and none but "
+        "`near_behavior` reaches 10% past H=1. A shorter horizon therefore "
+        "means the first one to three decisions of an episode, not the "
+        "episode return measured here.",
+        "",
     ]
     return "\n".join(lines)
