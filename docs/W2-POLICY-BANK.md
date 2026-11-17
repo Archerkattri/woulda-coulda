@@ -226,11 +226,11 @@ tail of trajectories survives. ESS is not monotone in H (it is dominated by the
 few largest weights), but the trend is unambiguous.
 
 Consequence for the protocol: a horizon that makes this bank estimable is one
-or two decisions long, i.e. a different estimand from the episode return the
-gate is about. Behaviour-aware logging does not fix the near-deterministic
-members, and a bank close enough to the behaviour to survive 100 steps is much
-less informative, so its oracle separation would have to be re-established.
-This is a priced trade-off, not a W2 pass.
+or two decisions long at the 1% bar, i.e. a different estimand from the episode
+return the gate is about. Behaviour-aware logging does not fix the
+near-deterministic members, and a bank close enough to the behaviour to survive
+100 steps is much less informative, so its oracle separation would have to be
+re-established. This is a priced trade-off, not a W2 pass.
 
 ## 6. What is blocked
 
