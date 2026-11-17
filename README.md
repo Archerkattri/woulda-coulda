@@ -37,8 +37,10 @@ gate reads WEAK), no HPO/OPE method novelty. Gates measure; claims follow.
 - `src/woulda_coulda/rank_robustness.py` — re-analysis on recorded values
 - `scripts/run_*.py` — full runs writing `reports/*.md` (see below)
 - `scripts/inspect_fourrooms_dataset.py` — W2 feasibility facts (read-only)
-- `docs/W2-POLICY-BANK.md` — proposed bank/oracle design; oracle blocked on
-  the exact environment source
+- `scripts/w2_overlap_horizon.py` — W2 horizon diagnostic: effective sample
+  size of the truncated weights against horizon (logged data only)
+- `docs/W2-POLICY-BANK.md` — as-run bank/oracle design, the identified
+  generating environment, and the overlap cliff
 - `tests/` — correctness, data/provenance, OPE and failure-gate checks
 
 ## Results (reports/)
@@ -71,6 +73,11 @@ gate reads WEAK), no HPO/OPE method novelty. Gates measure; claims follow.
   (-1.006) because per-decision weights reach 6e5, and the best rank
   correlation is SNDR 0.683 (DR -0.083). The bank is informative but not
   estimable from uniform behaviour at horizon 100
+- `fourrooms-overlap-horizon.md` — the same cliff measured against horizon:
+  ESS/n at H=1..100 per member, and the largest H at which each still keeps
+  1% (and 10%) of the sample. Nothing in the bank is estimable at H=100; the
+  low-floor members reach 1% only at H<=2 and 10% only at H=1, `near_behavior`
+  1% to H=15 and 10% to H=3
 - `fourrooms-validation.md` — PDIS == split means to 1e-18 (plumbing valid);
   DM/PDIS ranks stable (1.000) but PDIS carries a 0.167 tie fraction and DM
   is underfit; DR/SNDR replicate at 0.60/0.80/0.80. Signal, not estimator

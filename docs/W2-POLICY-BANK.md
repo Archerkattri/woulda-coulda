@@ -197,6 +197,41 @@ the agent escape the left-turn fallback; the pair is distinguishable.
 Per-regime reporting (regret, interval coverage, abstention) still belongs to
 the selector comparison, which has not been run.
 
+## 5a. The overlap cliff against horizon (16 November 2026)
+
+The OPE null result says the bank is not estimable at the 100-step horizon. The
+obvious remedy, "use a shorter horizon", hides a change of estimand, so it was
+measured instead of asserted: `scripts/w2_overlap_horizon.py` reports the
+effective sample size of the truncated weights at H = 1, 2, 3, 5, 8, 10, 15,
+20, 50, 100 (`reports/fourrooms-overlap-horizon.md`). It uses logged data only —
+no oracle, no rollouts, no estimator — and only the 3,290 full-length episodes,
+because truncating at `min(H, length)` would hand short *successful* episodes
+their whole-episode weight and inflate the ESS.
+
+Measured, as ESS / n over those 3,290 trajectories:
+
+- At H=100 nothing in the bank is estimable: the best member is
+  `near_behavior` at 0.07% (2.2 trajectories), and every low- and mid-floor
+  member keeps 0.03% — about one trajectory. `uniform` is 100% at every
+  horizon because it *is* the behaviour policy.
+- 1% of the sample is reached only at H <= 2 for all five 0.05-floor members
+  and both 0.2-floor members, and at H <= 15 for `near_behavior`.
+- 10%, the honest threshold for a ranking claim, is reached only at H = 1 for
+  the low- and mid-floor members and H <= 3 for `near_behavior`.
+
+The arithmetic is the floors. Under uniform logging the expected per-step
+log-ratio is -2.30 for a 0.05 floor, -1.13 for 0.2 and -0.16 for 0.7, so a
+100-step weight drifts by -230, -113 and -16 in log space and only the upper
+tail of trajectories survives. ESS is not monotone in H (it is dominated by the
+few largest weights), but the trend is unambiguous.
+
+Consequence for the protocol: a horizon that makes this bank estimable is one
+or two decisions long, i.e. a different estimand from the episode return the
+gate is about. Behaviour-aware logging does not fix the near-deterministic
+members, and a bank close enough to the behaviour to survive 100 steps is much
+less informative, so its oracle separation would have to be re-established.
+This is a priced trade-off, not a W2 pass.
+
 ## 6. What is blocked
 
 - Environment and dataset licensing terms, and whether the bank study is in
@@ -213,7 +248,8 @@ the selector comparison, which has not been run.
 Done: pinned and identified the generating environment; validated it by exact
 replay; implemented the bank with exact `pi(a|s)` and its tests; built the
 oracle with paired max-statistic intervals and disjoint seeds; built the
-OPE-versus-oracle comparison on the existing seeded split.
+OPE-versus-oracle comparison on the existing seeded split; measured how the
+overlap cliff depends on horizon (section 5a).
 
 Next, in order:
 
@@ -222,7 +258,9 @@ Next, in order:
    seeded split with no repetition intervals, so they are diagnostics only.
 3. A selector comparison on the bank — the actual W2 gate — only if the
    overlap diagnostics show at least one regime where the bank is estimable.
-   The measured overlap cliff (section 5 of
-   `reports/fourrooms-policy-bank.md`) suggests a shorter horizon or a
-   near-behaviour bank is the right regime, not this one.
+   The horizon diagnostic in section 5a prices the only two regimes that could
+   work: a horizon of one to three steps (a different estimand) or a bank much
+   closer to the behaviour (a different, less informative bank whose oracle
+   separation has to be re-established). Neither regime has been built, and
+   choosing between them is a protocol decision for the owner.
 
