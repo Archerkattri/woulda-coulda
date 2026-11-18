@@ -39,6 +39,8 @@ gate reads WEAK), no HPO/OPE method novelty. Gates measure; claims follow.
 - `scripts/inspect_fourrooms_dataset.py` — W2 feasibility facts (read-only)
 - `scripts/w2_overlap_horizon.py` — W2 horizon diagnostic: effective sample
   size of the truncated weights against horizon (logged data only)
+- `scripts/w2_ope_repetitions.py` — W2 split-sensitivity study: the same OPE
+  estimators on several seeded splits of the fixed logged dataset
 - `docs/W2-POLICY-BANK.md` — as-run bank/oracle design, the identified
   generating environment, and the overlap cliff
 - `tests/` — correctness, data/provenance, OPE and failure-gate checks
@@ -72,7 +74,15 @@ gate reads WEAK), no HPO/OPE method novelty. Gates measure; claims follow.
   gate.** ESS collapses to ~1 for six members, PDIS → 0, DR goes negative
   (-1.006) because per-decision weights reach 6e5, and the best rank
   correlation is SNDR 0.683 (DR -0.083). The bank is informative but not
-  estimable from uniform behaviour at horizon 100
+  estimable from uniform behaviour at horizon 100. One split, one seed — the
+  next entry measures how much of that is the draw
+- `fourrooms-ope-repetitions.md` — the same diagnostics on 7 seeded splits:
+  the ESS collapse is universal (low/mid-floor members never exceed 4.62
+  trajectories, `near_behavior` 18.30), but the rank correlations are not
+  (SNDR 0.483-0.900, clearing the 0.8 gate in 2/7 splits; DR -0.167-0.817 in
+  1/7), and DR is infeasible in 3-4 of 7 splits rather than in all of them.
+  DM's nine values span 0.0062-0.0078 against an oracle span of 0.28, so its
+  steady rho near 0.58 is third-decimal structure, not a ranking
 - `fourrooms-overlap-horizon.md` — the same cliff measured against horizon:
   ESS/n at H=1..100 per member, and the largest H at which each still keeps
   1% (and 10%) of the sample. Nothing in the bank is estimable at H=100; the

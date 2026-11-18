@@ -232,6 +232,39 @@ near-deterministic members, and a bank close enough to the behaviour to survive
 100 steps is much less informative, so its oracle separation would have to be
 re-established. This is a priced trade-off, not a W2 pass.
 
+## 5b. Split sensitivity of the OPE diagnostics (17 November 2026)
+
+The OPE null result in `reports/fourrooms-policy-bank.md` is one seeded split
+(seed 7). `scripts/w2_ope_repetitions.py` repeats the same four estimators on
+seven seeded whole-episode permutations of the same logged dataset and records
+every split (`reports/fourrooms-ope-repetitions.md`). Only the split varies —
+the data, the oracle and the logging policy do not — so this bounds
+split-to-split noise, not sampling error. The canonical seed reproduces the
+committed report exactly (max discrepancy 0.0, same split digest).
+
+- The ESS collapse is structural: in all seven splits no low- or mid-floor
+  member exceeds 4.62 effective trajectories and `near_behavior` never exceeds
+  18.30. No split makes the bank estimable at this horizon.
+- The rank correlations are not stable. SNDR is best on average (0.721) but
+  ranges 0.483–0.900 and clears the 0.8 gate in 2 of 7 splits; DR ranges
+  −0.167–0.817 (sd 0.426) and clears it once. The seed-7 numbers (SNDR 0.683,
+  DR −0.083) are a below-average and a low draw respectively.
+- DR's infeasibility is split-dependent: `goal_seek` and `goal_seek_noisy` go
+  negative in 3 of 7 splits, `wall_follow_left` in 4, with −1.067 the most
+  negative value. The single-split explosion is a real failure mode, but not a
+  universal one.
+- DM is not ranking policies at all: its nine values span 0.0062–0.0078 while
+  the oracle spans 0.0188–0.3026. Its steady rho near 0.58 is third-decimal
+  Q-hat structure.
+- Both estimator choices are stable and wrong: DR picks `near_behavior` in
+  every split (regret 0.108) and DM picks `sweeper` (0.191).
+
+The honest reading changes in one respect: the single-split report can say the
+bank is not *reliably* rankable, but not that it is unrankable — SNDR clears
+0.8 in two splits. Seven splits show the gate is unreliable; they do not
+estimate the probability of clearing it, and they do not test a different
+estimator family.
+
 ## 6. What is blocked
 
 - Environment and dataset licensing terms, and whether the bank study is in
@@ -249,13 +282,17 @@ Done: pinned and identified the generating environment; validated it by exact
 replay; implemented the bank with exact `pi(a|s)` and its tests; built the
 oracle with paired max-statistic intervals and disjoint seeds; built the
 OPE-versus-oracle comparison on the existing seeded split; measured how the
-overlap cliff depends on horizon (section 5a).
+overlap cliff depends on horizon (section 5a); measured how much of the OPE
+result is the split rather than the bank (section 5b).
 
 Next, in order:
 
 1. Owner decisions on licensing and release scope (section 6).
-2. A repetition study for the OPE values. The current OPE numbers are a single
-   seeded split with no repetition intervals, so they are diagnostics only.
+2. A second logged dataset or behaviour policy, if the OPE question is to be
+   answered statistically. Section 5b shows the split alone moves SNDR's rank
+   correlation from 0.483 to 0.900, and one fixed dataset cannot separate that
+   from sampling error. Producing or licensing new logged data is a
+   data-owner decision, not an analysis choice.
 3. A selector comparison on the bank — the actual W2 gate — only if the
    overlap diagnostics show at least one regime where the bank is estimable.
    The horizon diagnostic in section 5a prices the only two regimes that could
