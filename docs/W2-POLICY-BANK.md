@@ -1,12 +1,15 @@
 # W2 policy bank and oracle: design and status
 
-Status: **bank implemented, simulator validated, oracle run.** The bank lives
-in `src/woulda_coulda/policy_bank.py` (9 members, exact `pi(a|s)`); the oracle
-is `scripts/run_w2_oracle.py`; the OPE comparison is `scripts/run_w2_ope.py`.
-Results are in `reports/fourrooms-policy-bank.md` and the simulator validation
-in `reports/fourrooms-simulator-validation.md`. Two owner decisions are still
-open (licensing terms, release scope) — see section 6. Nothing here is a W2
-pass: the gate's selector-comparison half has not been run.
+Status: **bank implemented, simulator validated, oracle run, data path
+decided.** The bank lives in `src/woulda_coulda/policy_bank.py` (9 members,
+exact `pi(a|s)`); the oracle is `scripts/run_w2_oracle.py`; the OPE comparison
+is `scripts/run_w2_ope.py`. Results are in
+`reports/fourrooms-policy-bank.md` and the simulator validation in
+`reports/fourrooms-simulator-validation.md`. Two owner decisions are still
+open (licensing terms, release scope) — see section 6. The owner chose
+behaviour-aware logging for the data path (section 5c); the new logs are not
+generated yet. Nothing here is a W2 pass: the gate's selector-comparison half
+has not been run.
 
 The measured dataset constraints that shape the design are reproducible with
 `scripts/inspect_fourrooms_dataset.py` and recorded in
@@ -265,14 +268,52 @@ bank is not *reliably* rankable, but not that it is unrankable — SNDR clears
 estimate the probability of clearing it, and they do not test a different
 estimator family.
 
+## 5c. Protocol decision: behaviour-aware logging (18 November 2026)
+
+The owner chose behaviour-aware logging. Of the three priced regimes, it is the
+only one that keeps both the 100-step return estimand and the frozen
+nine-member bank:
+
+- A second uniform dataset separates split noise from sampling error but leaves
+  ESS at 0.03–0.07%, so it cannot make the bank estimable.
+- A one-to-three-step horizon is estimable from the existing data but changes
+  the estimand from episode return.
+- A near-behaviour bank keeps the horizon but is far less informative, and the
+  32/36 oracle separation would have to be re-established.
+
+The protocol is now:
+
+1. **Generate a new logged dataset** from a declared behaviour mixture over the
+   frozen bank, recording exact per-step action probabilities. The pinned
+   simulator is deterministic and replay-validated, so this is in-repo
+   generation, not an external data request. The existing uniform dataset is
+   retained unchanged for the diagnostics already reported.
+2. **Fix the mixture before generation**: members, weights and any state
+   dependence are declared in advance, and the logging policy's `pi(a|s)` must
+   be exactly evaluable on logged views, as the bank members' are.
+3. **Re-validate before any selector comparison.** At H=100 every bank member
+   must reach at least 10% ESS — the honest threshold used in the horizon
+   diagnostic — and the OPE plumbing check must reproduce the logging policy's
+   own empirical mean. A member that misses the threshold means the mixture is
+   revised and the check re-run; the bank and the oracle stay frozen.
+4. **Re-run the seven-split sensitivity** on the new dataset. Section 5b's
+   stability result (SNDR clears 0.8 in 2 of 7 splits) describes uniform
+   logging and does not transfer.
+
+Status: the decision is recorded, and no new logs exist yet. W2's measurement
+therefore still fails on the current data, and no selector comparison is
+reported from it.
+
 ## 6. What is blocked
 
 - Environment and dataset licensing terms, and whether the bank study is in
   release scope (owner). The code and the validation run locally either way;
   these decisions gate publication, not execution.
-- Logger semantics beyond the documented uniform behaviour (data owner). The
+- Logger semantics for the existing uniform dataset (data owner): the
   `pscore = 1/7` assumption is inherited from the documented random behaviour
-  and is not independently verified from the data.
+  and is not independently verified from the data. The behaviour-aware logs
+  decided in section 5c are generated in-repo with exact probabilities and do
+  not depend on it.
 - Platform promise: the simulator must run on a supported OS. It is pinned to
   `minigrid==2.3.1`, which is installed and exercised here on Windows.
 
@@ -288,16 +329,12 @@ result is the split rather than the bank (section 5b).
 Next, in order:
 
 1. Owner decisions on licensing and release scope (section 6).
-2. A second logged dataset or behaviour policy, if the OPE question is to be
-   answered statistically. Section 5b shows the split alone moves SNDR's rank
-   correlation from 0.483 to 0.900, and one fixed dataset cannot separate that
-   from sampling error. Producing or licensing new logged data is a
-   data-owner decision, not an analysis choice.
-3. A selector comparison on the bank — the actual W2 gate — only if the
-   overlap diagnostics show at least one regime where the bank is estimable.
-   The horizon diagnostic in section 5a prices the only two regimes that could
-   work: a horizon of one to three steps (a different estimand) or a bank much
-   closer to the behaviour (a different, less informative bank whose oracle
-   separation has to be re-established). Neither regime has been built, and
-   choosing between them is a protocol decision for the owner.
+2. Generate the behaviour-aware logged dataset decided in section 5c: a
+   pre-declared mixture over the frozen bank with exact per-step action
+   probabilities, then the ESS and plumbing acceptance checks at H=100. This
+   replaces the earlier "second logged dataset or behaviour policy" item: the
+   owner chose behaviour-aware logging over a second uniform dataset.
+3. Re-run the seven-split OPE sensitivity on the new dataset, then run a
+   selector comparison on the bank — the actual W2 gate — only if the overlap
+   diagnostics show the bank is estimable.
 
