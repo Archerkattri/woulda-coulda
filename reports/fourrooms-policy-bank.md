@@ -1,6 +1,6 @@
 # FourRooms policy bank: OPE against the independent oracle (W2)
 
-Status: **diagnostic, single seeded split.** No repetition study has been run for these OPE values, so they are not presented as a coverage or ranking guarantee. The oracle values *do* carry Monte Carlo intervals.
+Status: **diagnostic, single seeded split.** The seven-split sensitivity study (`reports/fourrooms-ope-repetitions.md`) shows the ESS collapse is structural but the rank correlations are not stable across splits, so these values are one draw and are not a coverage or ranking guarantee. The oracle values *do* carry Monte Carlo intervals.
 
 - dataset `D4RL/minigrid/fourrooms-random-v0` (`579acffbdc615f05...`)
 - split sha256 `e874967ffa92b263...`; final episodes 3392; nuisance episodes 6782 (dev+select)
@@ -73,7 +73,7 @@ Two details are worth recording because they are easy to misread:
 
 - Establishes: the simulator reproduces the logged environment exactly under replay; the bank's oracle values are separated for 32/36 pairs; the overlap cliff is measured per member, and the DR breakdown is explained by the per-decision weight, not by the Q-hat.
 - Does not establish: that OPE can rank this bank. The best measured rank correlation is SNDR at 0.683 and DR is at or below zero (-0.083), on nine policies, one split, one seed. That is a null result for the gate, not a passing one.
-- Does not establish: that the OPE numbers are stable across repetitions, that the bank is optimal or complete, or that a different estimator family would fail the same way.
+- Does not establish: that the OPE numbers are stable across datasets, logging policies or horizons. The seven-split study varies only the split, so it bounds split-to-split noise, not sampling error. It also does not establish that the bank is optimal or complete, or that a different estimator family would fail the same way.
 
 The honest reading is that the bank is informative (the oracle separates it) but not estimable from uniform behaviour at a 100-step horizon. The next instrument is a regime where it is: a shorter horizon, behaviour-aware logging, or a bank whose members stay near the behaviour policy.
 
