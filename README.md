@@ -41,8 +41,10 @@ gate reads WEAK), no HPO/OPE method novelty. Gates measure; claims follow.
   size of the truncated weights against horizon (logged data only)
 - `scripts/w2_ope_repetitions.py` — W2 split-sensitivity study: the same OPE
   estimators on several seeded splits of the fixed logged dataset
+- `scripts/w2_behavior_logging_pilot.py` — W2 logger-by-target ESS matrix: can
+  behaviour-aware logging make the bank estimable at H=100?
 - `docs/W2-POLICY-BANK.md` — as-run bank/oracle design, the identified
-  generating environment, and the overlap cliff
+  generating environment, the overlap cliff, and the pairwise data-path decision
 - `tests/` — correctness, data/provenance, OPE and failure-gate checks
 
 ## Results (reports/)

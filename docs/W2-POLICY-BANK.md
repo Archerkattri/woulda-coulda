@@ -6,11 +6,12 @@ exact `pi(a|s)`); the oracle is `scripts/run_w2_oracle.py`; the OPE comparison
 is `scripts/run_w2_ope.py`. Results are in
 `reports/fourrooms-policy-bank.md` and the simulator validation in
 `reports/fourrooms-simulator-validation.md`. Two owner decisions are still
-open (licensing terms, release scope) — see section 6. The owner chose
-behaviour-aware logging for the data path (section 5c); the new logs are not
-generated yet. The single-mixture form is measured and fails the 10% ESS
-criterion (section 5d), so the choice is reopened. Nothing here is a W2 pass:
-the gate's selector-comparison half has not been run.
+open (licensing terms, release scope) — see section 6. The owner first chose
+behaviour-aware logging (section 5c); the pilot measured that its
+single-dataset mixture fails the 10% ESS criterion (section 5d), so the owner
+replaced it with pairwise/partial-order logs and a declared pair set (section
+5e). No logs are generated yet. Nothing here is a W2 pass: the gate's
+selector-comparison half has not been run.
 
 The measured dataset constraints that shape the design are reproducible with
 `scripts/inspect_fourrooms_dataset.py` and recorded in
@@ -303,8 +304,8 @@ The protocol is now:
 
 Status: the decision is recorded, and no new logs exist yet. W2's measurement
 therefore still fails on the current data, and no selector comparison is
-reported from it. Section 5d tests the premise of this protocol and reopens
-the choice.
+reported from it. Section 5d tests the premise of this protocol, reopens the
+choice, and section 5e records the replacement.
 
 ## 5d. Behaviour-aware logging pilot: the single-mixture form fails (19 November 2026)
 
@@ -356,9 +357,63 @@ three live shapes:
    the existing uniform data, but the estimand becomes the first-H-step return
    and the oracle must be re-run for it (and its separation re-checked).
 
-Status: the decision is reopened; no new dataset has been generated, and no
+Status: the decision was reopened; no new dataset has been generated, and no
 selector comparison is reported. The pilot is simulator-only and uses no
-oracle values.
+oracle values. Section 5e records the owner's replacement choice.
+
+## 5e. Protocol decision: pairwise/partial-order logs (19 November 2026)
+
+The owner chose the pairwise/partial-order form. It keeps the 100-step return
+estimand, the frozen nine-member bank and the existing oracle, and it retains a
+genuine off-policy shift. It accepts a narrower claim: the gate is about whether
+the OPE stack orders specific *pairs* correctly, not whether it ranks all nine
+members.
+
+What is now fixed:
+
+1. **Data path.** For each declared pair `(A, B)` two datasets are generated in
+   the pinned simulator: one logged by `A` and one logged by `B`, each with
+   exact per-step `pi(a|s)`. Every member of the pair is estimated from both
+   logs, so each pair contributes four directed cells. This replaces the
+   single-dataset mixture of section 5c; the existing uniform dataset is
+   retained unchanged for the diagnostics already reported.
+2. **Pair set, declared before generation.** The two symmetric pairs the pilot
+   measured above 10% ESS: `goal_seek`/`wall_follow_left` and
+   `perturbed_goal_seek`/`wall_follow_right`. The set is chosen by the ESS
+   criterion alone, and the pilot that measured it used no oracle values. This
+   is the pre-generation declaration; adding pairs later (for example a
+   targeted logger that reaches `sweeper`/`sweeper_noisy`) requires a new
+   preregistration and is out of scope for this version.
+3. **Estimand.** The pair's true value difference, measured at H=100 by the
+   frozen oracle. No new oracle run is needed: the oracle already stores
+   per-episode returns and paired max-statistic intervals for all 36 ordered
+   pairs.
+4. **Predeclared estimator.** SNDR, the only estimator with a positive rank
+   correlation in the uniform study (0.683). DM, PDIS and DR are reported as
+   diagnostics and cannot carry the gate.
+
+Proposed acceptance statistic, pending the owner's confirmation: for every
+declared pair, the SNDR estimate of the value difference must (a) have the
+oracle's sign and (b) lie within the oracle's simultaneous 95% interval for
+that pair's true difference. The gate passes only if both pairs clear both
+conditions. The difference is the right target because estimator error partially
+cancels within a pair, and the oracle interval is already the joint one used
+elsewhere in the study.
+
+What this decision costs, stated plainly:
+
+- **Two pairs is a thin gate.** Four directed cells, two independent
+  comparisons. A failure is informative; a pass says the stack orders two
+  structurally nested pairs, not that it ranks the bank.
+- **The pairs are nested fallbacks, so they are the easy cases.** `goal_seek`
+  *is* `wall_follow_left` when no goal is visible. A pass here is a lower bound
+  on difficulty, and the report must say so rather than presenting it as a
+  general OPE result.
+- **The claim must be stated as a partial order.** No table in the report may
+  rank all nine members from these logs.
+
+Status: the decision is recorded; no pairwise logs have been generated yet, and
+no selector comparison is reported.
 
 ## 6. What is blocked
 
@@ -367,9 +422,9 @@ oracle values.
   these decisions gate publication, not execution.
 - Logger semantics for the existing uniform dataset (data owner): the
   `pscore = 1/7` assumption is inherited from the documented random behaviour
-  and is not independently verified from the data. The behaviour-aware logs
-  decided in section 5c are generated in-repo with exact probabilities and do
-  not depend on it.
+  and is not independently verified from the data. The pairwise logs decided in
+  section 5e are generated in-repo with exact probabilities and do not depend on
+  it.
 - Platform promise: the simulator must run on a supported OS. It is pinned to
   `minigrid==2.3.1`, which is installed and exercised here on Windows.
 
@@ -382,16 +437,16 @@ OPE-versus-oracle comparison on the existing seeded split; measured how the
 overlap cliff depends on horizon (section 5a); measured how much of the OPE
 result is the split rather than the bank (section 5b); measured whether
 behaviour-aware logging rescues the full bank and found that the single-mixture
-form does not (section 5d).
+form does not (section 5d); chose the pairwise/partial-order form and declared
+its pair set (section 5e).
 
 Next, in order:
 
 1. Owner decisions on licensing and release scope (section 6).
-2. Owner choice among the three shapes in section 5d: per-target logs with
-   labels, pairwise/partial-order logs, or a shorter horizon. The single
-   equal-weight mixture is measured and does not meet the 10% ESS criterion, so
-   generating it as decided in section 5c would not unblock the gate.
-3. Re-run the seven-split OPE sensitivity on whatever new data the choice
-   requires, then run a selector comparison on the bank — the actual W2 gate —
-   only if the overlap diagnostics show the chosen design is estimable.
+2. Confirm the acceptance statistic proposed in section 5e (sign agreement plus
+   containment in the oracle's simultaneous interval, per pair, for SNDR).
+3. Generate the pairwise logs for the two declared pairs, then run the ESS and
+   plumbing checks before any estimator comparison.
+4. Run the pairwise selector comparison — the actual W2 gate — and report it as
+   a partial order on two pairs, never as a ranking of the bank.
 
