@@ -1,0 +1,1000 @@
+{
+ "simulator": {
+  "minigrid": "2.3.1",
+  "gymnasium": "1.0.0",
+  "env_id": "MiniGrid-FourRooms-v0",
+  "horizon": 100
+ },
+ "protocol": {
+  "episodes_per_logger": 500,
+  "base_seed": 20261118,
+  "seed_rule": "reset seed = base_seed + episode index",
+  "action_rng": "default_rng(base_seed + 104729)",
+  "logger_set": "every bank member, plus an equal-weight bank mixture",
+  "weight": "full-episode product of exact pi_target/pi_logger",
+  "ess": "(sum w)^2 / sum w^2, computed in log space"
+ },
+ "bank": {
+  "names": [
+   "uniform",
+   "goal_seek",
+   "goal_seek_noisy",
+   "perturbed_goal_seek",
+   "wall_follow_left",
+   "wall_follow_right",
+   "sweeper",
+   "sweeper_noisy",
+   "near_behavior"
+  ],
+  "epsilon": {
+   "uniform": 1.0,
+   "goal_seek": 0.05,
+   "goal_seek_noisy": 0.2,
+   "perturbed_goal_seek": 0.05,
+   "wall_follow_left": 0.05,
+   "wall_follow_right": 0.05,
+   "sweeper": 0.05,
+   "sweeper_noisy": 0.2,
+   "near_behavior": 0.7
+  },
+  "source_sha256": "6e09543f884351527097b68d2ab0e053d15519095386b6202ce6a12ae150cb52"
+ },
+ "loggers": [
+  "uniform",
+  "goal_seek",
+  "goal_seek_noisy",
+  "perturbed_goal_seek",
+  "wall_follow_left",
+  "wall_follow_right",
+  "sweeper",
+  "sweeper_noisy",
+  "near_behavior",
+  "bank_mixture"
+ ],
+ "targets": [
+  "uniform",
+  "goal_seek",
+  "goal_seek_noisy",
+  "perturbed_goal_seek",
+  "wall_follow_left",
+  "wall_follow_right",
+  "sweeper",
+  "sweeper_noisy",
+  "near_behavior",
+  "bank_mixture"
+ ],
+ "matrix": {
+  "uniform": {
+   "uniform": {
+    "ess": 500.0,
+    "ess_fraction": 1.0,
+    "ess_fraction_full_length": 1.0,
+    "mean_log_weight": 0.0,
+    "mean_log_weight_per_step": 0.0,
+    "max_weight": 1.0
+   },
+   "goal_seek": {
+    "ess": 2.00001253722752,
+    "ess_fraction": 0.00400002507445504,
+    "ess_fraction_full_length": 0.002092631400919539,
+    "mean_log_weight": -224.10852195004398,
+    "mean_log_weight_per_step": -2.2877554302781133,
+    "max_weight": 0.0018797687500000063
+   },
+   "goal_seek_noisy": {
+    "ess": 2.012374643117353,
+    "ess_fraction": 0.004024749286234706,
+    "ess_fraction_full_length": 0.002204246267295383,
+    "mean_log_weight": -109.97962894943596,
+    "mean_log_weight_per_step": -1.1226993563641892,
+    "max_weight": 0.3121792000000007
+   },
+   "perturbed_goal_seek": {
+    "ess": 1.0149371661232283,
+    "ess_fraction": 0.0020298743322464566,
+    "ess_fraction_full_length": 0.0021560355659497885,
+    "mean_log_weight": -226.06765787002433,
+    "mean_log_weight_per_step": -2.307754776133364,
+    "max_weight": 0.0018797687500000063
+   },
+   "wall_follow_left": {
+    "ess": 1.0001156644815539,
+    "ess_fraction": 0.002000231328963108,
+    "ess_fraction_full_length": 0.002092861044684829,
+    "mean_log_weight": -223.93219971724577,
+    "mean_log_weight_per_step": -2.285955489151141,
+    "max_weight": 1.402812500000005e-05
+   },
+   "wall_follow_right": {
+    "ess": 1.2380406951988598,
+    "ess_fraction": 0.0024760813903977196,
+    "ess_fraction_full_length": 0.004248665239345292,
+    "mean_log_weight": -225.57787389002925,
+    "mean_log_weight_per_step": -2.3027549396695517,
+    "max_weight": 1.402812500000005e-05
+   },
+   "sweeper": {
+    "ess": 2.0000042808625533,
+    "ess_fraction": 0.004000008561725107,
+    "ess_fraction_full_length": 0.012680565031979741,
+    "mean_log_weight": -225.17625102643325,
+    "mean_log_weight_per_step": -2.2986550737692246,
+    "max_weight": 1.4028125000000026e-05
+   },
+   "sweeper_noisy": {
+    "ess": 2.0038342673872678,
+    "ess_fraction": 0.004007668534774535,
+    "ess_fraction_full_length": 0.013829909208063764,
+    "mean_log_weight": -110.71369944037302,
+    "mean_log_weight_per_step": -1.1301929301793898,
+    "max_weight": 0.010764800000000022
+   },
+   "near_behavior": {
+    "ess": 1.3455924904133585,
+    "ess_fraction": 0.002691184980826717,
+    "ess_fraction_full_length": 0.003260482473720954,
+    "mean_log_weight": -15.309949354780573,
+    "mean_log_weight_per_step": -0.1562877639320189,
+    "max_weight": 140.62123689327618
+   },
+   "bank_mixture": {
+    "ess": 1.0869042975884495,
+    "ess_fraction": 0.0021738085951768992,
+    "ess_fraction_full_length": 0.0023277220585049487,
+    "mean_log_weight": -57.32549250628293,
+    "mean_log_weight_per_step": -0.5851928593944766,
+    "max_weight": 18.431324180595777
+   }
+  },
+  "goal_seek": {
+   "uniform": {
+    "ess": 3.6923687682725834,
+    "ess_fraction": 0.0073847375365451665,
+    "ess_fraction_full_length": 0.0030396182036194243,
+    "mean_log_weight": -123.0165096832356,
+    "mean_log_weight_per_step": -1.6908556187046155,
+    "max_weight": 0.4455335263978611
+   },
+   "goal_seek": {
+    "ess": 500.0,
+    "ess_fraction": 1.0,
+    "ess_fraction_full_length": 1.0,
+    "mean_log_weight": 0.0,
+    "mean_log_weight_per_step": 0.0,
+    "max_weight": 1.0
+   },
+   "goal_seek_noisy": {
+    "ess": 33.65846829963996,
+    "ess_fraction": 0.06731693659927991,
+    "ess_fraction_full_length": 0.010094966893713397,
+    "mean_log_weight": -5.691889064127741,
+    "mean_log_weight_per_step": -0.07823472337091764,
+    "max_weight": 16.517738704562248
+   },
+   "perturbed_goal_seek": {
+    "ess": 7.533865856768154,
+    "ess_fraction": 0.015067731713536307,
+    "ess_fraction_full_length": 0.0030832348407208118,
+    "mean_log_weight": -325.4026806291387,
+    "mean_log_weight_per_step": -4.472643162288516,
+    "max_weight": 1.0
+   },
+   "wall_follow_left": {
+    "ess": 332.1951339943726,
+    "ess_fraction": 0.6643902679887452,
+    "ess_fraction_full_length": 0.9559283335279023,
+    "mean_log_weight": -9.952410473500251,
+    "mean_log_weight_per_step": -0.13679537171152448,
+    "max_weight": 1.0
+   },
+   "wall_follow_right": {
+    "ess": 2.030868320306835,
+    "ess_fraction": 0.0040617366406136704,
+    "ess_fraction_full_length": 0.005900362143842206,
+    "mean_log_weight": -330.653164894686,
+    "mean_log_weight_per_step": -4.544810799333177,
+    "max_weight": 1.0
+   },
+   "sweeper": {
+    "ess": 1.1276996085397273,
+    "ess_fraction": 0.0022553992170794546,
+    "ess_fraction_full_length": 0.005899707466723243,
+    "mean_log_weight": -300.48247172698836,
+    "mean_log_weight_per_step": -4.130116168554147,
+    "max_weight": 133.99999999999997
+   },
+   "sweeper_noisy": {
+    "ess": 2.298699350301939,
+    "ess_fraction": 0.004597398700603878,
+    "ess_fraction_full_length": 0.004169531564848334,
+    "mean_log_weight": -212.27548823379794,
+    "mean_log_weight_per_step": -2.917715702693982,
+    "max_weight": 16.812851240997638
+   },
+   "near_behavior": {
+    "ess": 8.881677693722027,
+    "ess_fraction": 0.017763355387444054,
+    "ess_fraction_full_length": 0.0033329614131336715,
+    "mean_log_weight": -52.457770310831826,
+    "mean_log_weight_per_step": -0.7210293634828576,
+    "max_weight": 2.445087992871463
+   },
+   "bank_mixture": {
+    "ess": 19.700676729145467,
+    "ess_fraction": 0.03940135345829093,
+    "ess_fraction_full_length": 0.0037551026397584625,
+    "mean_log_weight": -55.38135302116357,
+    "mean_log_weight_per_step": -0.7612138579482031,
+    "max_weight": 1.8202067483355884
+   }
+  },
+  "goal_seek_noisy": {
+   "uniform": {
+    "ess": 5.828588298766617,
+    "ess_fraction": 0.011657176597533233,
+    "ess_fraction_full_length": 0.006544865992729122,
+    "mean_log_weight": -83.85702181485009,
+    "mean_log_weight_per_step": -1.1889553638855819,
+    "max_weight": 0.17241379310344823
+   },
+   "goal_seek": {
+    "ess": 46.842584230115996,
+    "ess_fraction": 0.09368516846023199,
+    "ess_fraction_full_length": 0.02071478760845955,
+    "mean_log_weight": -8.064037034290358,
+    "mean_log_weight_per_step": -0.1143348509044429,
+    "max_weight": 13.41660285722387
+   },
+   "goal_seek_noisy": {
+    "ess": 500.0,
+    "ess_fraction": 1.0,
+    "ess_fraction_full_length": 1.0,
+    "mean_log_weight": 0.0,
+    "mean_log_weight_per_step": 0.0,
+    "max_weight": 1.0
+   },
+   "perturbed_goal_seek": {
+    "ess": 5.765536052361601,
+    "ess_fraction": 0.011531072104723202,
+    "ess_fraction_full_length": 0.003267973856209487,
+    "mean_log_weight": -268.7270711876778,
+    "mean_log_weight_per_step": -3.8101101827261843,
+    "max_weight": 1.7806855584979653
+   },
+   "wall_follow_left": {
+    "ess": 2.9739449819018784,
+    "ess_fraction": 0.005947889963803757,
+    "ess_fraction_full_length": 0.02070587401741391,
+    "mean_log_weight": -17.53645920739542,
+    "mean_log_weight_per_step": -0.2486382987011969,
+    "max_weight": 59.65296620968182
+   },
+   "wall_follow_right": {
+    "ess": 1.2782283531605374,
+    "ess_fraction": 0.002556456706321075,
+    "ess_fraction_full_length": 0.003282501788824046,
+    "mean_log_weight": -277.56277418678917,
+    "mean_log_weight_per_step": -3.9353859944249137,
+    "max_weight": 1.3344233055885848
+   },
+   "sweeper": {
+    "ess": 6.474073410323031,
+    "ess_fraction": 0.012948146820646062,
+    "ess_fraction_full_length": 0.0032680526318911948,
+    "mean_log_weight": -233.31568943403272,
+    "mean_log_weight_per_step": -3.3080347289668612,
+    "max_weight": 1.7806855584979653
+   },
+   "sweeper_noisy": {
+    "ess": 9.733186912237715,
+    "ess_fraction": 0.019466373824475428,
+    "ess_fraction_full_length": 0.003275745802437045,
+    "mean_log_weight": -154.8619352210779,
+    "mean_log_weight_per_step": -2.1956888589405628,
+    "max_weight": 1.0
+   },
+   "near_behavior": {
+    "ess": 14.711413572116475,
+    "ess_fraction": 0.02942282714423295,
+    "ess_fraction_full_length": 0.006751236474892092,
+    "mean_log_weight": -27.757047928167616,
+    "mean_log_weight_per_step": -0.39354952400634646,
+    "max_weight": 2.3287575942235095
+   },
+   "bank_mixture": {
+    "ess": 37.95998123375396,
+    "ess_fraction": 0.07591996246750791,
+    "ess_fraction_full_length": 0.004754488131389742,
+    "mean_log_weight": -32.378647667777436,
+    "mean_log_weight_per_step": -0.45907624653023443,
+    "max_weight": 1.4139600615199335
+   }
+  },
+  "perturbed_goal_seek": {
+   "uniform": {
+    "ess": 2.1097758506789335,
+    "ess_fraction": 0.004219551701357867,
+    "ess_fraction_full_length": 0.0023174510158700933,
+    "mean_log_weight": -156.49519489154778,
+    "mean_log_weight_per_step": -1.6926450948726723,
+    "max_weight": 0.14925373134328357
+   },
+   "goal_seek": {
+    "ess": 9.059911502568472,
+    "ess_fraction": 0.018119823005136943,
+    "ess_fraction_full_length": 0.0023171793196529386,
+    "mean_log_weight": -414.6511174638441,
+    "mean_log_weight_per_step": -4.484848116551053,
+    "max_weight": 1.0
+   },
+   "goal_seek_noisy": {
+    "ess": 8.114978397932282,
+    "ess_fraction": 0.016229956795864562,
+    "ess_fraction_full_length": 0.002440373542174755,
+    "mean_log_weight": -292.360235944747,
+    "mean_log_weight_per_step": -3.1621553597900296,
+    "max_weight": 1.4572441728544048
+   },
+   "perturbed_goal_seek": {
+    "ess": 500.0,
+    "ess_fraction": 1.0,
+    "ess_fraction_full_length": 1.0,
+    "mean_log_weight": 0.0,
+    "mean_log_weight_per_step": 0.0,
+    "max_weight": 1.0
+   },
+   "wall_follow_left": {
+    "ess": 1.0152620292958607,
+    "ess_fraction": 0.0020305240585917214,
+    "ess_fraction_full_length": 0.011622449527006707,
+    "mean_log_weight": -382.335170463768,
+    "mean_log_weight_per_step": -4.1353202654643075,
+    "max_weight": 1.0
+   },
+   "wall_follow_right": {
+    "ess": 320.04528311598597,
+    "ess_fraction": 0.6400905662319719,
+    "ess_fraction_full_length": 0.7123637375892143,
+    "mean_log_weight": -56.13903978703733,
+    "mean_log_weight_per_step": -0.6071973672561796,
+    "max_weight": 1.0
+   },
+   "sweeper": {
+    "ess": 10.089979155864183,
+    "ess_fraction": 0.020179958311728367,
+    "ess_fraction_full_length": 0.00228310502283105,
+    "mean_log_weight": -378.10343687661043,
+    "mean_log_weight_per_step": -4.089550022460527,
+    "max_weight": 1.0
+   },
+   "sweeper_noisy": {
+    "ess": 9.484625470301195,
+    "ess_fraction": 0.01896925094060239,
+    "ess_fraction_full_length": 0.00228310502283105,
+    "mean_log_weight": -267.23347446138786,
+    "mean_log_weight_per_step": -2.8903854207556874,
+    "max_weight": 0.8656716417910448
+   },
+   "near_behavior": {
+    "ess": 5.049760974030167,
+    "ess_fraction": 0.010099521948060334,
+    "ess_fraction_full_length": 0.0033575081969271343,
+    "mean_log_weight": -184.14579057292462,
+    "mean_log_weight_per_step": -1.9917127127814813,
+    "max_weight": 0.41791044776119407
+   },
+   "bank_mixture": {
+    "ess": 8.728064034717903,
+    "ess_fraction": 0.017456128069435806,
+    "ess_fraction_full_length": 0.002283947237047075,
+    "mean_log_weight": -103.8675708472979,
+    "mean_log_weight_per_step": -1.123427044727199,
+    "max_weight": 0.5903814262023216
+   }
+  },
+  "wall_follow_left": {
+   "uniform": {
+    "ess": 1.0768613557021145,
+    "ess_fraction": 0.002153722711404229,
+    "ess_fraction_full_length": 0.0020818697844026427,
+    "mean_log_weight": -166.30941949045442,
+    "mean_log_weight_per_step": -1.6957544251325982,
+    "max_weight": 0.08843845985498486
+   },
+   "goal_seek": {
+    "ess": 335.1636994073695,
+    "ess_fraction": 0.670327398814739,
+    "ess_fraction_full_length": 0.670325986224344,
+    "mean_log_weight": -42.86589392917037,
+    "mean_log_weight_per_step": -0.4370770431426308,
+    "max_weight": 1.0
+   },
+   "goal_seek_noisy": {
+    "ess": 19.70021403582616,
+    "ess_fraction": 0.039400428071652324,
+    "ess_fraction_full_length": 0.03474173137291493,
+    "mean_log_weight": -37.29350155796863,
+    "mean_log_weight_per_step": -0.3802588000690155,
+    "max_weight": 0.9759386304998738
+   },
+   "perturbed_goal_seek": {
+    "ess": 1.0150367566092056,
+    "ess_fraction": 0.002030073513218411,
+    "ess_fraction_full_length": 0.002049180328249722,
+    "mean_log_weight": -444.34182233114655,
+    "mean_log_weight_per_step": -4.530679102832011,
+    "max_weight": 1.0
+   },
+   "wall_follow_left": {
+    "ess": 500.0,
+    "ess_fraction": 1.0,
+    "ess_fraction_full_length": 1.0,
+    "mean_log_weight": 0.0,
+    "mean_log_weight_per_step": 0.0,
+    "max_weight": 1.0
+   },
+   "wall_follow_right": {
+    "ess": 1.0001122208506315,
+    "ess_fraction": 0.002000224441701263,
+    "ess_fraction_full_length": 0.002079766889239788,
+    "mean_log_weight": -452.42325800106556,
+    "mean_log_weight_per_step": -4.613080510645692,
+    "max_weight": 4.1560963283382663e-07
+   },
+   "sweeper": {
+    "ess": 1.045332161907108,
+    "ess_fraction": 0.002090664323814216,
+    "ess_fraction_full_length": 0.0020799933407100605,
+    "mean_log_weight": -421.850941969772,
+    "mean_log_weight_per_step": -4.301353487874176,
+    "max_weight": 1.0
+   },
+   "sweeper_noisy": {
+    "ess": 1.066057379150359,
+    "ess_fraction": 0.002132114758300718,
+    "ess_fraction_full_length": 0.0020808258625186695,
+    "mean_log_weight": -297.84811829066206,
+    "mean_log_weight_per_step": -3.036973288442014,
+    "max_weight": 0.6487234134517879
+   },
+   "near_behavior": {
+    "ess": 1.0432705817853156,
+    "ess_fraction": 0.0020865411635706313,
+    "ess_fraction_full_length": 0.0024414563174699317,
+    "mean_log_weight": -83.19154131849817,
+    "mean_log_weight_per_step": -0.8482527613689477,
+    "max_weight": 3.6544623131375
+   },
+   "bank_mixture": {
+    "ess": 1.4499165547890367,
+    "ess_fraction": 0.0028998331095780733,
+    "ess_fraction_full_length": 0.0026399570697866644,
+    "mean_log_weight": -84.16400515693304,
+    "mean_log_weight_per_step": -0.8581683744614581,
+    "max_weight": 1.8790948369799652
+   }
+  },
+  "wall_follow_right": {
+   "uniform": {
+    "ess": 1.0017335305483202,
+    "ess_fraction": 0.0020034670610966404,
+    "ess_fraction_full_length": 0.0021306294893203006,
+    "mean_log_weight": -165.32489281465638,
+    "mean_log_weight_per_step": -1.6925152827053274,
+    "max_weight": 0.022276676319893066
+   },
+   "goal_seek": {
+    "ess": 2.000112219276271,
+    "ess_fraction": 0.004000224438552542,
+    "ess_fraction_full_length": 0.002097420420793695,
+    "mean_log_weight": -441.72637587797277,
+    "mean_log_weight_per_step": -4.5221782952290415,
+    "max_weight": 1.0
+   },
+   "goal_seek_noisy": {
+    "ess": 1.8556728393354516,
+    "ess_fraction": 0.0037113456786709033,
+    "ess_fraction_full_length": 0.0027094851978044965,
+    "mean_log_weight": -311.38230431230414,
+    "mean_log_weight_per_step": -3.187779528176742,
+    "max_weight": 0.7493873914012031
+   },
+   "perturbed_goal_seek": {
+    "ess": 318.17891166196256,
+    "ess_fraction": 0.6363578233239251,
+    "ess_fraction_full_length": 0.640773098851985,
+    "mean_log_weight": -41.465111746384416,
+    "mean_log_weight_per_step": -0.4244995060031164,
+    "max_weight": 1.0
+   },
+   "wall_follow_left": {
+    "ess": 1.0000000124062578,
+    "ess_fraction": 0.002000000024812516,
+    "ess_fraction_full_length": 0.006199044499983054,
+    "mean_log_weight": -449.86658562549115,
+    "mean_log_weight_per_step": -4.6055137758547415,
+    "max_weight": 5.569169079973271e-05
+   },
+   "wall_follow_right": {
+    "ess": 500.0,
+    "ess_fraction": 1.0,
+    "ess_fraction_full_length": 1.0,
+    "mean_log_weight": 0.0,
+    "mean_log_weight_per_step": 0.0,
+    "max_weight": 1.0
+   },
+   "sweeper": {
+    "ess": 3.0302610907197245,
+    "ess_fraction": 0.006060522181439449,
+    "ess_fraction_full_length": 0.0020969515330743534,
+    "mean_log_weight": -415.91476013223144,
+    "mean_log_weight_per_step": -4.257931614785335,
+    "max_weight": 1.0
+   },
+   "sweeper_noisy": {
+    "ess": 1.8589964841218394,
+    "ess_fraction": 0.0037179929682436786,
+    "ess_fraction_full_length": 0.00207321452124162,
+    "mean_log_weight": -293.63665528827545,
+    "mean_log_weight_per_step": -3.0061082646219845,
+    "max_weight": 2.833728727871292
+   },
+   "near_behavior": {
+    "ess": 1.0722049491758643,
+    "ess_fraction": 0.0021444098983517284,
+    "ess_fraction_full_length": 0.0025538748290447463,
+    "mean_log_weight": -195.5734944145627,
+    "mean_log_weight_per_step": -2.002185651254737,
+    "max_weight": 0.17464914234796172
+   },
+   "bank_mixture": {
+    "ess": 2.7918750724430743,
+    "ess_fraction": 0.005583750144886148,
+    "ess_fraction_full_length": 0.002066339084718921,
+    "mean_log_weight": -114.69111278721586,
+    "mean_log_weight_per_step": -1.1741514413105636,
+    "max_weight": 0.49092912991702614
+   }
+  },
+  "sweeper": {
+   "uniform": {
+    "ess": 2.2963413792257206,
+    "ess_fraction": 0.004592682758451441,
+    "ess_fraction_full_length": 0.002375296386923572,
+    "mean_log_weight": -152.502285198982,
+    "mean_log_weight_per_step": -1.690862661865598,
+    "max_weight": 0.14925373134328357
+   },
+   "goal_seek": {
+    "ess": 1.1551391392749522,
+    "ess_fraction": 0.0023102782785499043,
+    "ess_fraction_full_length": 0.004681506700464803,
+    "mean_log_weight": -96.04663847703738,
+    "mean_log_weight_per_step": -1.0649130574445336,
+    "max_weight": 133.99999999999997
+   },
+   "goal_seek_noisy": {
+    "ess": 1.497005332566187,
+    "ess_fraction": 0.0029940106651323737,
+    "ess_fraction_full_length": 0.0024353799509306837,
+    "mean_log_weight": -73.08901590378044,
+    "mean_log_weight_per_step": -0.8103713844219048,
+    "max_weight": 56.39283699951224
+   },
+   "perturbed_goal_seek": {
+    "ess": 11.119839078947846,
+    "ess_fraction": 0.022239678157895692,
+    "ess_fraction_full_length": 0.020840496687775965,
+    "mean_log_weight": -306.5362017197277,
+    "mean_log_weight_per_step": -3.3987072214800396,
+    "max_weight": 1.0
+   },
+   "wall_follow_left": {
+    "ess": 1.076186023657014,
+    "ess_fraction": 0.002152372047314028,
+    "ess_fraction_full_length": 0.0023773947748165934,
+    "mean_log_weight": -99.80817944339965,
+    "mean_log_weight_per_step": -1.1066189844265528,
+    "max_weight": 1.0
+   },
+   "wall_follow_right": {
+    "ess": 6.030335912495879,
+    "ess_fraction": 0.012060671824991757,
+    "ess_fraction_full_length": 0.02084049668777677,
+    "mean_log_weight": -323.48272742755785,
+    "mean_log_weight_per_step": -3.586601111268825,
+    "max_weight": 1.0
+   },
+   "sweeper": {
+    "ess": 500.0,
+    "ess_fraction": 1.0,
+    "ess_fraction_full_length": 1.0,
+    "mean_log_weight": 0.0,
+    "mean_log_weight_per_step": 0.0,
+    "max_weight": 1.0
+   },
+   "sweeper_noisy": {
+    "ess": 3.045336428733513,
+    "ess_fraction": 0.006090672857467026,
+    "ess_fraction_full_length": 0.009089506088999666,
+    "mean_log_weight": -7.056344677745688,
+    "mean_log_weight_per_step": -0.07823692431419292,
+    "max_weight": 69.89058619711776
+   },
+   "near_behavior": {
+    "ess": 2.2232541394175933,
+    "ess_fraction": 0.004446508278835187,
+    "ess_fraction_full_length": 0.0033279782996428996,
+    "mean_log_weight": -92.21676821089642,
+    "mean_log_weight_per_step": -1.0224495322300915,
+    "max_weight": 3.7342312510911286
+   },
+   "bank_mixture": {
+    "ess": 1.3885393508328123,
+    "ess_fraction": 0.0027770787016656246,
+    "ess_fraction_full_length": 0.018098262188643847,
+    "mean_log_weight": -45.16804341101954,
+    "mean_log_weight_per_step": -0.5007987782843217,
+    "max_weight": 44.132871448233
+   }
+  },
+  "sweeper_noisy": {
+   "uniform": {
+    "ess": 2.1714817288011314,
+    "ess_fraction": 0.0043429634576022625,
+    "ess_fraction_full_length": 0.007369956125069687,
+    "mean_log_weight": -106.91522644589175,
+    "mean_log_weight_per_step": -1.1786747193840867,
+    "max_weight": 0.17241379310344823
+   },
+   "goal_seek": {
+    "ess": 6.271996403887042,
+    "ess_fraction": 0.012543992807774084,
+    "ess_fraction_full_length": 0.0026565052943787375,
+    "mean_log_weight": -130.6646847643126,
+    "mean_log_weight_per_step": -1.4404979137927483,
+    "max_weight": 1.7806855584979653
+   },
+   "goal_seek_noisy": {
+    "ess": 8.345374041778982,
+    "ess_fraction": 0.016690748083557964,
+    "ess_fraction_full_length": 0.002854409266200458,
+    "mean_log_weight": -82.41119814308895,
+    "mean_log_weight_per_step": -0.9085328542475741,
+    "max_weight": 1.0
+   },
+   "perturbed_goal_seek": {
+    "ess": 1.891993263548202,
+    "ess_fraction": 0.003783986527096404,
+    "ess_fraction_full_length": 0.002336448598130841,
+    "mean_log_weight": -265.29650518536323,
+    "mean_log_weight_per_step": -2.924731062148468,
+    "max_weight": 19.900577089421947
+   },
+   "wall_follow_left": {
+    "ess": 1.106719076077671,
+    "ess_fraction": 0.002213438152155342,
+    "ess_fraction_full_length": 0.0026565076044682955,
+    "mean_log_weight": -137.37472529024538,
+    "mean_log_weight_per_step": -1.5144719902350992,
+    "max_weight": 0.38537224773463447
+   },
+   "wall_follow_right": {
+    "ess": 1.6214245218984888,
+    "ess_fraction": 0.0032428490437969777,
+    "ess_fraction_full_length": 0.002336448598130841,
+    "mean_log_weight": -280.76388327360814,
+    "mean_log_weight_per_step": -3.095249407699521,
+    "max_weight": 5.6462708807060915
+   },
+   "sweeper": {
+    "ess": 16.85104110624769,
+    "ess_fraction": 0.03370208221249538,
+    "ess_fraction_full_length": 0.016783001825073078,
+    "mean_log_weight": -10.794953500314012,
+    "mean_log_weight_per_step": -0.1190077336101999,
+    "max_weight": 15.498489507482745
+   },
+   "sweeper_noisy": {
+    "ess": 500.0,
+    "ess_fraction": 1.0,
+    "ess_fraction_full_length": 1.0,
+    "mean_log_weight": 0.0,
+    "mean_log_weight_per_step": 0.0,
+    "max_weight": 1.0
+   },
+   "near_behavior": {
+    "ess": 5.587706281601756,
+    "ess_fraction": 0.011175412563203512,
+    "ess_fraction_full_length": 0.0036930397839587525,
+    "mean_log_weight": -69.077641168464,
+    "mean_log_weight_per_step": -0.7615385761836222,
+    "max_weight": 0.4827586206896552
+   },
+   "bank_mixture": {
+    "ess": 2.7304869939508167,
+    "ess_fraction": 0.005460973987901634,
+    "ess_fraction_full_length": 0.0027527459183507752,
+    "mean_log_weight": -31.91087946828911,
+    "mean_log_weight_per_step": -0.35179785099758687,
+    "max_weight": 8.248285973437431
+   }
+  },
+  "near_behavior": {
+   "uniform": {
+    "ess": 8.321482105384321,
+    "ess_fraction": 0.016642964210768642,
+    "ess_fraction_full_length": 0.0032413765242689943,
+    "mean_log_weight": -16.30804544484384,
+    "mean_log_weight_per_step": -0.1971523180546416,
+    "max_weight": 2.745972700859614
+   },
+   "goal_seek": {
+    "ess": 3.1390979261217313,
+    "ess_fraction": 0.006278195852243463,
+    "ess_fraction_full_length": 0.005566371323896304,
+    "mean_log_weight": -102.25501361950504,
+    "mean_log_weight_per_step": -1.2361881769325302,
+    "max_weight": 0.40898323615160365
+   },
+   "goal_seek_noisy": {
+    "ess": 1.7689695702365364,
+    "ess_fraction": 0.0035379391404730728,
+    "ess_fraction_full_length": 0.005871327593620251,
+    "mean_log_weight": -38.16187268783472,
+    "mean_log_weight_per_step": -0.4613490738150671,
+    "max_weight": 30.174575368692864
+   },
+   "perturbed_goal_seek": {
+    "ess": 1.0019385987978275,
+    "ess_fraction": 0.002003877197595655,
+    "ess_fraction_full_length": 0.0038744662635141324,
+    "mean_log_weight": -211.01644421721494,
+    "mean_log_weight_per_step": -2.5510341668949317,
+    "max_weight": 0.40898323615160365
+   },
+   "wall_follow_left": {
+    "ess": 2.0559256137116613,
+    "ess_fraction": 0.004111851227423323,
+    "ess_fraction_full_length": 0.0055663710768869504,
+    "mean_log_weight": -109.97400914422767,
+    "mean_log_weight_per_step": -1.3295051759499463,
+    "max_weight": 0.0013961125821396784
+   },
+   "wall_follow_right": {
+    "ess": 1.2029334494767367,
+    "ess_fraction": 0.0024058668989534733,
+    "ess_fraction_full_length": 0.004351954058610104,
+    "mean_log_weight": -217.00160445275495,
+    "mean_log_weight_per_step": -2.6233903679097046,
+    "max_weight": 0.00035664666834336634
+   },
+   "sweeper": {
+    "ess": 1.0063494671864408,
+    "ess_fraction": 0.0020126989343728814,
+    "ess_fraction_full_length": 0.006537995323829561,
+    "mean_log_weight": -191.3075368622125,
+    "mean_log_weight_per_step": -2.312767920672798,
+    "max_weight": 0.40898323615160365
+   },
+   "sweeper_noisy": {
+    "ess": 1.1258218554948398,
+    "ess_fraction": 0.0022516437109896797,
+    "ess_fraction_full_length": 0.0048915420348202175,
+    "mean_log_weight": -99.38604546864877,
+    "mean_log_weight_per_step": -1.201504454515931,
+    "max_weight": 1.2259475218658897
+   },
+   "near_behavior": {
+    "ess": 500.0,
+    "ess_fraction": 1.0,
+    "ess_fraction_full_length": 1.0,
+    "mean_log_weight": 0.0,
+    "mean_log_weight_per_step": 0.0,
+    "max_weight": 1.0
+   },
+   "bank_mixture": {
+    "ess": 4.357050734322632,
+    "ess_fraction": 0.008714101468645265,
+    "ess_fraction_full_length": 0.005069988182631278,
+    "mean_log_weight": -22.22731580385608,
+    "mean_log_weight_per_step": -0.2687119587496806,
+    "max_weight": 17.911193482251253
+   }
+  },
+  "bank_mixture": {
+   "uniform": {
+    "ess": 9.554085558746763,
+    "ess_fraction": 0.019108171117493526,
+    "ess_fraction_full_length": 0.0042116945570799,
+    "mean_log_weight": -41.683035520066284,
+    "mean_log_weight_per_step": -0.5048205827790515,
+    "max_weight": 0.25280898876404495
+   },
+   "goal_seek": {
+    "ess": 5.540530205171371,
+    "ess_fraction": 0.011081060410342743,
+    "ess_fraction_full_length": 0.0029932763437296008,
+    "mean_log_weight": -116.1175173703524,
+    "mean_log_weight_per_step": -1.4062918417143322,
+    "max_weight": 21.256887980748903
+   },
+   "goal_seek_noisy": {
+    "ess": 11.906783401012587,
+    "ess_fraction": 0.023813566802025173,
+    "ess_fraction_full_length": 0.003060603155887124,
+    "mean_log_weight": -55.68857737624749,
+    "mean_log_weight_per_step": -0.674440806300684,
+    "max_weight": 12.090306105082394
+   },
+   "perturbed_goal_seek": {
+    "ess": 3.302170662760507,
+    "ess_fraction": 0.006604341325521014,
+    "ess_fraction_full_length": 0.0028653303153722922,
+    "mean_log_weight": -161.54008367509715,
+    "mean_log_weight_per_step": -1.9564016431524422,
+    "max_weight": 2.9071791587361346
+   },
+   "wall_follow_left": {
+    "ess": 1.1625487687627134,
+    "ess_fraction": 0.002325097537525427,
+    "ess_fraction_full_length": 0.00535912093159458,
+    "mean_log_weight": -127.57846250223754,
+    "mean_log_weight_per_step": -1.5450946167159687,
+    "max_weight": 2.9071791587361346
+   },
+   "wall_follow_right": {
+    "ess": 1.0048292506792074,
+    "ess_fraction": 0.0020096585013584145,
+    "ess_fraction_full_length": 0.0028653303153720437,
+    "mean_log_weight": -171.6100423037962,
+    "mean_log_weight_per_step": -2.0783582693931963,
+    "max_weight": 152.87299257889282
+   },
+   "sweeper": {
+    "ess": 3.9058188401167184,
+    "ess_fraction": 0.007811637680233437,
+    "ess_fraction_full_length": 0.002865873498441805,
+    "mean_log_weight": -146.65065068324637,
+    "mean_log_weight_per_step": -1.7760766705007434,
+    "max_weight": 4.002737519828329
+   },
+   "sweeper_noisy": {
+    "ess": 4.792715295436535,
+    "ess_fraction": 0.00958543059087307,
+    "ess_fraction_full_length": 0.0057205310747592995,
+    "mean_log_weight": -76.68029958038318,
+    "mean_log_weight_per_step": -0.9286702141259922,
+    "max_weight": 5.049433189875526
+   },
+   "near_behavior": {
+    "ess": 18.798429113686993,
+    "ess_fraction": 0.037596858227373985,
+    "ess_fraction_full_length": 0.003265723494240813,
+    "mean_log_weight": -22.18917692738855,
+    "mean_log_weight_per_step": -0.2687317055515145,
+    "max_weight": 2.7511271236789145
+   },
+   "bank_mixture": {
+    "ess": 500.0,
+    "ess_fraction": 1.0,
+    "ess_fraction_full_length": 1.0,
+    "mean_log_weight": 0.0,
+    "mean_log_weight_per_step": 0.0,
+    "max_weight": 1.0
+   }
+  }
+ },
+ "lengths": {
+  "uniform": {
+   "mean": 97.96,
+   "median": 100.0,
+   "full_length_fraction": 0.97,
+   "terminated_fraction": 0.03
+  },
+  "goal_seek": {
+   "mean": 72.754,
+   "median": 100.0,
+   "full_length_fraction": 0.678,
+   "terminated_fraction": 0.322
+  },
+  "goal_seek_noisy": {
+   "mean": 70.53,
+   "median": 100.0,
+   "full_length_fraction": 0.612,
+   "terminated_fraction": 0.388
+  },
+  "perturbed_goal_seek": {
+   "mean": 92.456,
+   "median": 100.0,
+   "full_length_fraction": 0.876,
+   "terminated_fraction": 0.124
+  },
+  "wall_follow_left": {
+   "mean": 98.074,
+   "median": 100.0,
+   "full_length_fraction": 0.976,
+   "terminated_fraction": 0.024
+  },
+  "wall_follow_right": {
+   "mean": 97.68,
+   "median": 100.0,
+   "full_length_fraction": 0.968,
+   "terminated_fraction": 0.032
+  },
+  "sweeper": {
+   "mean": 90.192,
+   "median": 100.0,
+   "full_length_fraction": 0.868,
+   "terminated_fraction": 0.132
+  },
+  "sweeper_noisy": {
+   "mean": 90.708,
+   "median": 100.0,
+   "full_length_fraction": 0.856,
+   "terminated_fraction": 0.144
+  },
+  "near_behavior": {
+   "mean": 82.718,
+   "median": 100.0,
+   "full_length_fraction": 0.72,
+   "terminated_fraction": 0.28
+  },
+  "bank_mixture": {
+   "mean": 82.57,
+   "median": 100.0,
+   "full_length_fraction": 0.698,
+   "terminated_fraction": 0.302
+  }
+ },
+ "diagonal": {
+  "uniform": 1.0,
+  "goal_seek": 1.0,
+  "goal_seek_noisy": 1.0,
+  "perturbed_goal_seek": 1.0,
+  "wall_follow_left": 1.0,
+  "wall_follow_right": 1.0,
+  "sweeper": 1.0,
+  "sweeper_noisy": 1.0,
+  "near_behavior": 1.0,
+  "bank_mixture": 1.0
+ },
+ "best_bank_off_diagonal": {
+  "logger": "wall_follow_left",
+  "target": "goal_seek",
+  "ess_fraction": 0.670327398814739
+ },
+ "bank_off_diagonal_above_10pct": [
+  {
+   "logger": "wall_follow_left",
+   "target": "goal_seek",
+   "ess_fraction": 0.670327398814739
+  },
+  {
+   "logger": "goal_seek",
+   "target": "wall_follow_left",
+   "ess_fraction": 0.6643902679887452
+  },
+  {
+   "logger": "perturbed_goal_seek",
+   "target": "wall_follow_right",
+   "ess_fraction": 0.6400905662319719
+  },
+  {
+   "logger": "wall_follow_right",
+   "target": "perturbed_goal_seek",
+   "ess_fraction": 0.6363578233239251
+  }
+ ],
+ "best_off_diagonal": {
+  "logger": "wall_follow_left",
+  "target": "goal_seek",
+  "ess_fraction": 0.670327398814739
+ },
+ "mixture_best_bank_target": {
+  "target": "near_behavior",
+  "ess_fraction": 0.037596858227373985,
+  "ess_fraction_full_length": 0.003265723494240813
+ },
+ "episodes_total": 5000
+}

@@ -44,10 +44,12 @@ def render(summary: dict, oracle: dict) -> str:
     lines = [
         "# FourRooms policy bank: OPE against the independent oracle (W2)",
         "",
-        "Status: **diagnostic, single seeded split.** No repetition study has "
-        "been run for these OPE values, so they are not presented as a "
-        "coverage or ranking guarantee. The oracle values *do* carry Monte "
-        "Carlo intervals.",
+        "Status: **diagnostic, single seeded split.** The seven-split "
+        "sensitivity study (`reports/fourrooms-ope-repetitions.md`) shows the "
+        "ESS collapse is structural but the rank correlations are not stable "
+        "across splits, so these values are one draw and are not a coverage "
+        "or ranking guarantee. The oracle values *do* carry Monte Carlo "
+        "intervals.",
         "",
         f"- dataset `{summary['dataset']}` (`{summary['dataset_sha256'][:16]}...`)",
         f"- split sha256 `{summary['split_sha256'][:16]}...`; final episodes "
@@ -170,8 +172,11 @@ def render(summary: dict, oracle: dict) -> str:
         f"below zero ({rank['dr']:.3f}), on nine policies, one split, one "
         "seed. That is a null result for the gate, not a passing one.",
         "- Does not establish: that the OPE numbers are stable across "
-        "repetitions, that the bank is optimal or complete, or that a "
-        "different estimator family would fail the same way.",
+        "datasets, logging policies or horizons. The seven-split study varies "
+        "only the split, so it bounds split-to-split noise, not sampling "
+        "error. It also does not establish that the bank is optimal or "
+        "complete, or that a different estimator family would fail the same "
+        "way.",
         "",
         "The honest reading is that the bank is informative (the oracle "
         "separates it) but not estimable from uniform behaviour at a "
@@ -185,6 +190,16 @@ def render(summary: dict, oracle: dict) -> str:
         "`near_behavior` reaches 10% past H=1. A shorter horizon therefore "
         "means the first one to three decisions of an episode, not the "
         "episode return measured here.",
+        "",
+        "Behaviour-aware logging is now measured rather than assumed. "
+        "`reports/fourrooms-behaviour-logging-pilot.md` runs every bank "
+        "member as its own logger and an equal-weight mixture over the bank. "
+        "The mixture reaches only 3.8% ESS on its best member (0.3% on "
+        "full-length episodes), while the bank's nested fallback pairs "
+        "(`goal_seek`/`wall_follow_left`, "
+        "`perturbed_goal_seek`/`wall_follow_right`) are mutually estimable at "
+        "0.64-0.67. The single-dataset form therefore does not make the bank "
+        "estimable, and the protocol choice is reopened.",
         "",
     ]
     return "\n".join(lines)

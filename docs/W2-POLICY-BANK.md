@@ -8,8 +8,9 @@ is `scripts/run_w2_ope.py`. Results are in
 `reports/fourrooms-simulator-validation.md`. Two owner decisions are still
 open (licensing terms, release scope) — see section 6. The owner chose
 behaviour-aware logging for the data path (section 5c); the new logs are not
-generated yet. Nothing here is a W2 pass: the gate's selector-comparison half
-has not been run.
+generated yet. The single-mixture form is measured and fails the 10% ESS
+criterion (section 5d), so the choice is reopened. Nothing here is a W2 pass:
+the gate's selector-comparison half has not been run.
 
 The measured dataset constraints that shape the design are reproducible with
 `scripts/inspect_fourrooms_dataset.py` and recorded in
@@ -302,7 +303,62 @@ The protocol is now:
 
 Status: the decision is recorded, and no new logs exist yet. W2's measurement
 therefore still fails on the current data, and no selector comparison is
-reported from it.
+reported from it. Section 5d tests the premise of this protocol and reopens
+the choice.
+
+## 5d. Behaviour-aware logging pilot: the single-mixture form fails (19 November 2026)
+
+Before generating a dataset, the strongest version of the question was
+measured: if the logger *is* a bank member -- the closest possible
+behaviour-aware choice for that member -- is any other member estimable at
+horizon 100? `scripts/w2_behavior_logging_pilot.py` rolls out 500 episodes per
+logger in the pinned simulator, computes the exact full-episode weight of every
+bank member from the exact per-step ratios, and reports ESS / n. Two logger
+sets are tested: each of the nine members, and an equal-weight mixture over the
+bank (the natural single-dataset form of the decision). The diagonal is 1 by
+construction and is the pipeline check.
+
+Measured (`reports/fourrooms-behaviour-logging-pilot.md`, `.json`):
+
+- **Four of the 72 bank-to-bank off-diagonal cells reach 10% ESS**, and all
+  four are the bank's nested fallback pairs: `goal_seek` <-> `wall_follow_left`
+  (0.664 and 0.670) and `perturbed_goal_seek` <-> `wall_follow_right` (0.640
+  and 0.636). Conditional on a full-length episode, `goal_seek` ->
+  `wall_follow_left` is 0.956, because when no goal is visible `goal_seek` *is*
+  `wall_follow_left`.
+- **The equal-weight mixture fails for every bank member.** Its best target is
+  `near_behavior` at 3.76% ESS (0.33% on full-length episodes); the other eight
+  are 0.2-2.4%. With nine components each member gets weight 1/9, so wherever
+  the members disagree the per-step ratio is at least about `1/w_m`, and the
+  other eight components dilute rather than help.
+- **Early termination matters.** The all-episode ESS is more optimistic than
+  the full-length-only ESS because successful policies produce short weight
+  products. The mixture's 3.76% falls to 0.33% on full-length episodes. The
+  gate's OPE study uses actual-length weights, so the all-episode column is the
+  relevant one; the full-length column isolates the pure 100-step arithmetic.
+
+Consequence: the criterion recorded in section 5c -- at least 10% ESS at H=100
+for every bank member from one new dataset -- is not met by the mixture, and
+the dilution argument says no reweighting of the same nine components will meet
+it for all nine. The single-dataset form of behaviour-aware logging is
+therefore not viable. The pilot does not choose the replacement; it prices
+three live shapes:
+
+1. **Per-target logs with component labels.** Each member logs its own
+   episodes, so every member is estimable on-policy (100% ESS). Keeps the
+   horizon and the bank, but removes the off-policy shift: the gate would test
+   estimator plumbing and ranking, not OPE under shift.
+2. **Pairwise or partial-order logs.** Use the nested pairs that pass (and any
+   others a targeted logger can reach) and compare selectors only on pairs
+   above the ESS threshold. Keeps a real off-policy problem but yields a
+   partial order, not a ranking of all nine.
+3. **A shorter horizon.** At one to three steps the full bank is estimable from
+   the existing uniform data, but the estimand becomes the first-H-step return
+   and the oracle must be re-run for it (and its separation re-checked).
+
+Status: the decision is reopened; no new dataset has been generated, and no
+selector comparison is reported. The pilot is simulator-only and uses no
+oracle values.
 
 ## 6. What is blocked
 
@@ -324,17 +380,18 @@ replay; implemented the bank with exact `pi(a|s)` and its tests; built the
 oracle with paired max-statistic intervals and disjoint seeds; built the
 OPE-versus-oracle comparison on the existing seeded split; measured how the
 overlap cliff depends on horizon (section 5a); measured how much of the OPE
-result is the split rather than the bank (section 5b).
+result is the split rather than the bank (section 5b); measured whether
+behaviour-aware logging rescues the full bank and found that the single-mixture
+form does not (section 5d).
 
 Next, in order:
 
 1. Owner decisions on licensing and release scope (section 6).
-2. Generate the behaviour-aware logged dataset decided in section 5c: a
-   pre-declared mixture over the frozen bank with exact per-step action
-   probabilities, then the ESS and plumbing acceptance checks at H=100. This
-   replaces the earlier "second logged dataset or behaviour policy" item: the
-   owner chose behaviour-aware logging over a second uniform dataset.
-3. Re-run the seven-split OPE sensitivity on the new dataset, then run a
-   selector comparison on the bank — the actual W2 gate — only if the overlap
-   diagnostics show the bank is estimable.
+2. Owner choice among the three shapes in section 5d: per-target logs with
+   labels, pairwise/partial-order logs, or a shorter horizon. The single
+   equal-weight mixture is measured and does not meet the 10% ESS criterion, so
+   generating it as decided in section 5c would not unblock the gate.
+3. Re-run the seven-split OPE sensitivity on whatever new data the choice
+   requires, then run a selector comparison on the bank — the actual W2 gate —
+   only if the overlap diagnostics show the chosen design is estimable.
 
