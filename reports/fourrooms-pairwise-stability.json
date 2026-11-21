@@ -1,0 +1,343 @@
+{
+ "protocol": {
+  "episodes_per_log": 500,
+  "seeds": [
+   20261118,
+   21000000,
+   21000500,
+   21001000,
+   21001500,
+   21002000
+  ],
+  "pairs": [
+   [
+    "goal_seek",
+    "wall_follow_left"
+   ],
+   [
+    "perturbed_goal_seek",
+    "wall_follow_right"
+   ]
+  ],
+  "threshold": 0.1
+ },
+ "rows": [
+  {
+   "seed": 20261118,
+   "pair": "goal_seek/wall_follow_left",
+   "logger": "goal_seek",
+   "target": "wall_follow_left",
+   "episodes": 500,
+   "ess_fraction": 0.6523907130145399,
+   "max_weight": 1.5332812850976238,
+   "top5_weight_share": 0.015332812850976239,
+   "unit_weight_fraction": 0.652
+  },
+  {
+   "seed": 20261118,
+   "pair": "goal_seek/wall_follow_left",
+   "logger": "wall_follow_left",
+   "target": "goal_seek",
+   "episodes": 500,
+   "ess_fraction": 0.6523575926377284,
+   "max_weight": 1.5333203382430198,
+   "top5_weight_share": 0.015333203382430204,
+   "unit_weight_fraction": 0.652
+  },
+  {
+   "seed": 20261118,
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "logger": "perturbed_goal_seek",
+   "target": "wall_follow_right",
+   "episodes": 500,
+   "ess_fraction": 0.6280903468537199,
+   "max_weight": 1.5922417348781783,
+   "top5_weight_share": 0.015922417348781782,
+   "unit_weight_fraction": 0.628
+  },
+  {
+   "seed": 20261118,
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "logger": "wall_follow_right",
+   "target": "perturbed_goal_seek",
+   "episodes": 500,
+   "ess_fraction": 0.6343882383411253,
+   "max_weight": 1.576802550892849,
+   "top5_weight_share": 0.015768025508928488,
+   "unit_weight_fraction": 0.634
+  },
+  {
+   "seed": 21000000,
+   "pair": "goal_seek/wall_follow_left",
+   "logger": "goal_seek",
+   "target": "wall_follow_left",
+   "episodes": 500,
+   "ess_fraction": 0.6682408725763974,
+   "max_weight": 1.496735161667249,
+   "top5_weight_share": 0.01496735161667249,
+   "unit_weight_fraction": 0.668
+  },
+  {
+   "seed": 21000000,
+   "pair": "goal_seek/wall_follow_left",
+   "logger": "wall_follow_left",
+   "target": "goal_seek",
+   "episodes": 500,
+   "ess_fraction": 0.6663868969186587,
+   "max_weight": 1.5010639287951524,
+   "top5_weight_share": 0.015010639287951521,
+   "unit_weight_fraction": 0.666
+  },
+  {
+   "seed": 21000000,
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "logger": "perturbed_goal_seek",
+   "target": "wall_follow_right",
+   "episodes": 500,
+   "ess_fraction": 0.6381800198538141,
+   "max_weight": 1.5671762143459789,
+   "top5_weight_share": 0.015671762143459788,
+   "unit_weight_fraction": 0.638
+  },
+  {
+   "seed": 21000000,
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "logger": "wall_follow_right",
+   "target": "perturbed_goal_seek",
+   "episodes": 500,
+   "ess_fraction": 0.6345067868009425,
+   "max_weight": 1.5766546886142547,
+   "top5_weight_share": 0.015766546886142548,
+   "unit_weight_fraction": 0.634
+  },
+  {
+   "seed": 21000500,
+   "pair": "goal_seek/wall_follow_left",
+   "logger": "goal_seek",
+   "target": "wall_follow_left",
+   "episodes": 500,
+   "ess_fraction": 0.6305106093909962,
+   "max_weight": 1.5866563465608754,
+   "top5_weight_share": 0.015866563465608753,
+   "unit_weight_fraction": 0.63
+  },
+  {
+   "seed": 21000500,
+   "pair": "goal_seek/wall_follow_left",
+   "logger": "wall_follow_left",
+   "target": "goal_seek",
+   "episodes": 500,
+   "ess_fraction": 0.6242683578410226,
+   "max_weight": 1.6022183268013843,
+   "top5_weight_share": 0.01602218326801384,
+   "unit_weight_fraction": 0.624
+  },
+  {
+   "seed": 21000500,
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "logger": "perturbed_goal_seek",
+   "target": "wall_follow_right",
+   "episodes": 500,
+   "ess_fraction": 0.6223280753607319,
+   "max_weight": 1.6072916293361021,
+   "top5_weight_share": 0.016072916293361023,
+   "unit_weight_fraction": 0.62
+  },
+  {
+   "seed": 21000500,
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "logger": "wall_follow_right",
+   "target": "perturbed_goal_seek",
+   "episodes": 500,
+   "ess_fraction": 0.6124772687015319,
+   "max_weight": 1.6333477893025157,
+   "top5_weight_share": 0.016333477893025153,
+   "unit_weight_fraction": 0.612
+  },
+  {
+   "seed": 21001000,
+   "pair": "goal_seek/wall_follow_left",
+   "logger": "goal_seek",
+   "target": "wall_follow_left",
+   "episodes": 500,
+   "ess_fraction": 0.6064200409574387,
+   "max_weight": 1.6495912959956405,
+   "top5_weight_share": 0.0164959129599564,
+   "unit_weight_fraction": 0.606
+  },
+  {
+   "seed": 21001000,
+   "pair": "goal_seek/wall_follow_left",
+   "logger": "wall_follow_left",
+   "target": "goal_seek",
+   "episodes": 500,
+   "ess_fraction": 0.6086253594475588,
+   "max_weight": 1.6438884834462515,
+   "top5_weight_share": 0.01643888483446252,
+   "unit_weight_fraction": 0.608
+  },
+  {
+   "seed": 21001000,
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "logger": "perturbed_goal_seek",
+   "target": "wall_follow_right",
+   "episodes": 500,
+   "ess_fraction": 0.6022685867358158,
+   "max_weight": 1.6607577466781605,
+   "top5_weight_share": 0.0166075774667816,
+   "unit_weight_fraction": 0.602
+  },
+  {
+   "seed": 21001000,
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "logger": "wall_follow_right",
+   "target": "perturbed_goal_seek",
+   "episodes": 500,
+   "ess_fraction": 0.6063591594398018,
+   "max_weight": 1.6496744108213983,
+   "top5_weight_share": 0.01649674410821399,
+   "unit_weight_fraction": 0.606
+  },
+  {
+   "seed": 21001500,
+   "pair": "goal_seek/wall_follow_left",
+   "logger": "goal_seek",
+   "target": "wall_follow_left",
+   "episodes": 500,
+   "ess_fraction": 0.6263330090021192,
+   "max_weight": 1.5970178050576411,
+   "top5_weight_share": 0.015970178050576413,
+   "unit_weight_fraction": 0.626
+  },
+  {
+   "seed": 21001500,
+   "pair": "goal_seek/wall_follow_left",
+   "logger": "wall_follow_left",
+   "target": "goal_seek",
+   "episodes": 500,
+   "ess_fraction": 0.6222390531742475,
+   "max_weight": 1.6074070325785286,
+   "top5_weight_share": 0.016074070325785287,
+   "unit_weight_fraction": 0.622
+  },
+  {
+   "seed": 21001500,
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "logger": "perturbed_goal_seek",
+   "target": "wall_follow_right",
+   "episodes": 500,
+   "ess_fraction": 0.6221791306699351,
+   "max_weight": 1.6074847238315697,
+   "top5_weight_share": 0.016074847238315697,
+   "unit_weight_fraction": 0.622
+  },
+  {
+   "seed": 21001500,
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "logger": "wall_follow_right",
+   "target": "perturbed_goal_seek",
+   "episodes": 500,
+   "ess_fraction": 0.6163877910777963,
+   "max_weight": 1.6228639741685704,
+   "top5_weight_share": 0.01622863974168571,
+   "unit_weight_fraction": 0.616
+  },
+  {
+   "seed": 21002000,
+   "pair": "goal_seek/wall_follow_left",
+   "logger": "goal_seek",
+   "target": "wall_follow_left",
+   "episodes": 500,
+   "ess_fraction": 0.6421824924130336,
+   "max_weight": 1.557410251947328,
+   "top5_weight_share": 0.01557410251947328,
+   "unit_weight_fraction": 0.642
+  },
+  {
+   "seed": 21002000,
+   "pair": "goal_seek/wall_follow_left",
+   "logger": "wall_follow_left",
+   "target": "goal_seek",
+   "episodes": 500,
+   "ess_fraction": 0.6482998834125993,
+   "max_weight": 1.542851588684601,
+   "top5_weight_share": 0.01542851588684601,
+   "unit_weight_fraction": 0.648
+  },
+  {
+   "seed": 21002000,
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "logger": "perturbed_goal_seek",
+   "target": "wall_follow_right",
+   "episodes": 500,
+   "ess_fraction": 0.6282685806040768,
+   "max_weight": 1.5920150199483434,
+   "top5_weight_share": 0.015920150199483434,
+   "unit_weight_fraction": 0.628
+  },
+  {
+   "seed": 21002000,
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "logger": "wall_follow_right",
+   "target": "perturbed_goal_seek",
+   "episodes": 500,
+   "ess_fraction": 0.021595938330755578,
+   "max_weight": 150.8627516136689,
+   "top5_weight_share": 0.3107322346669598,
+   "unit_weight_fraction": 0.62
+  }
+ ],
+ "directions": [
+  {
+   "pair": "goal_seek/wall_follow_left",
+   "logger": "goal_seek",
+   "target": "wall_follow_left",
+   "min": 0.6064200409574387,
+   "median": 0.636346550902015,
+   "max": 0.6682408725763974,
+   "worst_seed": 21001000,
+   "worst_max_weight": 1.6495912959956405,
+   "cells_below_threshold": 0
+  },
+  {
+   "pair": "goal_seek/wall_follow_left",
+   "logger": "wall_follow_left",
+   "target": "goal_seek",
+   "min": 0.6086253594475588,
+   "median": 0.636284120626811,
+   "max": 0.6663868969186587,
+   "worst_seed": 21001000,
+   "worst_max_weight": 1.6438884834462515,
+   "cells_below_threshold": 0
+  },
+  {
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "logger": "perturbed_goal_seek",
+   "target": "wall_follow_right",
+   "min": 0.6022685867358158,
+   "median": 0.6252092111072258,
+   "max": 0.6381800198538141,
+   "worst_seed": 21001000,
+   "worst_max_weight": 1.6607577466781605,
+   "cells_below_threshold": 0
+  },
+  {
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "logger": "wall_follow_right",
+   "target": "perturbed_goal_seek",
+   "min": 0.021595938330755578,
+   "median": 0.614432529889664,
+   "max": 0.6345067868009425,
+   "worst_seed": 21002000,
+   "worst_max_weight": 150.8627516136689,
+   "cells_below_threshold": 1
+  }
+ ],
+ "summary": {
+  "cells": 24,
+  "cells_below_threshold": 1,
+  "min_ess_fraction": 0.021595938330755578,
+  "median_ess_fraction": 0.6272116779279195,
+  "max_max_weight": 150.8627516136689
+ }
+}

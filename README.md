@@ -43,6 +43,10 @@ gate reads WEAK), no HPO/OPE method novelty. Gates measure; claims follow.
   estimators on several seeded splits of the fixed logged dataset
 - `scripts/w2_behavior_logging_pilot.py` — W2 logger-by-target ESS matrix: can
   behaviour-aware logging make the bank estimable at H=100?
+- `scripts/w2_pairwise_logs.py` — W2 pairwise logs for the declared pairs, with
+  the ESS and plumbing acceptance checks
+- `scripts/w2_pairwise_stability.py` — how much of that acceptance depends on
+  the seed: ESS across six seeds, with the weight concentration that drives it
 - `docs/W2-POLICY-BANK.md` — as-run bank/oracle design, the identified
   generating environment, the overlap cliff, and the pairwise data-path decision
 - `tests/` — correctness, data/provenance, OPE and failure-gate checks

@@ -10,8 +10,9 @@ open (licensing terms, release scope) — see section 6. The owner first chose
 behaviour-aware logging (section 5c); the pilot measured that its
 single-dataset mixture fails the 10% ESS criterion (section 5d), so the owner
 replaced it with pairwise/partial-order logs and a declared pair set (section
-5e). No logs are generated yet. Nothing here is a W2 pass: the gate's
-selector-comparison half has not been run.
+5e). The pairwise logs are generated and pass their pre-gate checks at a thin
+margin (section 5f). Nothing here is a W2 pass: the gate's estimator
+comparison has not been run.
 
 The measured dataset constraints that shape the design are reproducible with
 `scripts/inspect_fourrooms_dataset.py` and recorded in
@@ -413,7 +414,61 @@ What this decision costs, stated plainly:
   rank all nine members from these logs.
 
 Status: the decision is recorded; no pairwise logs have been generated yet, and
-no selector comparison is reported.
+no selector comparison is reported. Section 5f reports the measured data-path
+outcome.
+
+## 5f. Pairwise data path measured: acceptance met, margin thin (21 November 2026)
+
+The declared logs were generated and checked before any estimator was run.
+`scripts/w2_pairwise_logs.py` rolls out 5,000 episodes per log at the declared
+seed 21000000, computes every directed cell's exact full-episode weight, and
+checks the two pre-gate conditions. Dataset sha256
+`ab6b2d7ef65fc4fc…`; generation is deterministic, so the hash pins the data
+without committing a large artifact.
+
+Measured (`reports/fourrooms-pairwise-logs.md`, `.json`; six tests):
+
+- **ESS passes in all four directed cells**, with ESS / n from 0.103 to 0.639.
+  The weakest cell is `wall_follow_right` -> `perturbed_goal_seek` at 0.103,
+  about 514 effective episodes of 5,000.
+- **Plumbing passes exactly.** With target equal to logger every weight is 1,
+  and the weighted mean reproduces the empirical mean with maximum absolute
+  error 0.
+- **The two directions are not equally informative.** `wall_follow_left`
+  reaches the goal rarely (mean return 0.022 against `goal_seek`'s 0.308), so
+  its logs carry little reward signal; the pair difference is mostly carried by
+  the goal-seeking member's logs.
+
+The margin is thin, and it is a property of the realised sample rather than of
+the design. ESS divides by the sum of squared weights, so one episode with a
+large weight can hold most of the sum of squares: the largest weight in this
+run is 134, and the 500-episode pilot's 0.664 for `goal_seek` ->
+`wall_follow_left` becomes 0.106 at 5,000 episodes for the same direction.
+`scripts/w2_pairwise_stability.py` repeats the generation at 500 episodes per
+log for six seeds (a fixed offset grid, not a random sample) and measures the
+same mechanism: across 24 directed cells the median ESS / n is 0.627 and
+typical cells keep 0.60-0.67 of their episodes, while one cell at one seed
+falls to 0.022 because a single episode draws weight 151. Exactly one of the
+24 cells is below the threshold.
+
+Consequence for the gate:
+
+- The declared dataset is usable: 514 effective episodes is enough to estimate
+  a pair difference, and the dataset is the one the protocol names.
+- The acceptance check is not a stable property of the design, so it must be
+  reported as a realised-sample check with its measured margin, never as a
+  guarantee that a re-run would pass.
+- The seed was declared before generation. No seed search is permitted, and a
+  future re-run that fails the check is reported as a failure rather than
+  reseeded.
+- If a robust acceptance is wanted later, the options are more episodes (the
+  tail may keep the fraction low or lower it) or weight truncation (which
+  changes the estimator and needs its own preregistration). Neither is done
+  here.
+
+Status: the data path passes its pre-gate checks at the declared configuration,
+with a thin margin; the estimator comparison — the actual W2 gate — has not
+been run.
 
 ## 6. What is blocked
 
@@ -438,15 +493,16 @@ overlap cliff depends on horizon (section 5a); measured how much of the OPE
 result is the split rather than the bank (section 5b); measured whether
 behaviour-aware logging rescues the full bank and found that the single-mixture
 form does not (section 5d); chose the pairwise/partial-order form and declared
-its pair set (section 5e).
+its pair set (section 5e); generated the pairwise logs and passed the ESS and
+plumbing checks at the declared seed, with a thin, tail-driven margin measured
+across seeds (section 5f).
 
 Next, in order:
 
 1. Owner decisions on licensing and release scope (section 6).
 2. Confirm the acceptance statistic proposed in section 5e (sign agreement plus
    containment in the oracle's simultaneous interval, per pair, for SNDR).
-3. Generate the pairwise logs for the two declared pairs, then run the ESS and
-   plumbing checks before any estimator comparison.
-4. Run the pairwise selector comparison — the actual W2 gate — and report it as
-   a partial order on two pairs, never as a ranking of the bank.
+3. Run the pairwise selector comparison — the actual W2 gate — on the declared
+   dataset, and report it as a partial order on two pairs, never as a ranking
+   of the bank.
 

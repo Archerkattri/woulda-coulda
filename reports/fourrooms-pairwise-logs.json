@@ -1,0 +1,164 @@
+{
+ "simulator": {
+  "minigrid": "2.3.1",
+  "gymnasium": "1.0.0",
+  "env_id": "MiniGrid-FourRooms-v0",
+  "horizon": 100
+ },
+ "protocol": {
+  "episodes_per_log": 5000,
+  "base_seed": 21000000,
+  "seed_rule": "reset seed = base_seed + episode index, common across loggers",
+  "action_rng": "default_rng(base_seed + 7919)",
+  "pairs": [
+   [
+    "goal_seek",
+    "wall_follow_left"
+   ],
+   [
+    "perturbed_goal_seek",
+    "wall_follow_right"
+   ]
+  ],
+  "ess_threshold": 0.1,
+  "weight": "full-episode product of exact pi_target/pi_logger"
+ },
+ "dataset_sha256": "ab6b2d7ef65fc4fcb9ee9f8fe364534d606995949baa7739bd4e931482fb7f9a",
+ "cells": [
+  {
+   "pair": "goal_seek/wall_follow_left",
+   "logger": "goal_seek",
+   "target": "goal_seek",
+   "episodes": 5000,
+   "ess": 5000.0,
+   "ess_fraction": 1.0,
+   "ess_fraction_full_length": 1.0,
+   "mean_log_weight": 0.0,
+   "mean_log_weight_per_step": 0.0,
+   "max_log_weight": 1.0,
+   "snis_value": 0.308234,
+   "mean_return": 0.308234,
+   "mean_length": 69.714,
+   "full_length_fraction": 0.6438
+  },
+  {
+   "pair": "goal_seek/wall_follow_left",
+   "logger": "goal_seek",
+   "target": "wall_follow_left",
+   "episodes": 5000,
+   "ess": 527.7081805537937,
+   "ess_fraction": 0.10554163611075873,
+   "ess_fraction_full_length": 0.155557411251454,
+   "mean_log_weight": -9.612500391383659,
+   "mean_log_weight_per_step": -0.13788479202719192,
+   "max_log_weight": 133.99999999999676,
+   "snis_value": 0.023821809458590613,
+   "mean_return": 0.308234,
+   "mean_length": 69.714,
+   "full_length_fraction": 0.6438
+  },
+  {
+   "pair": "goal_seek/wall_follow_left",
+   "logger": "wall_follow_left",
+   "target": "goal_seek",
+   "episodes": 5000,
+   "ess": 3196.6857495752743,
+   "ess_fraction": 0.6393371499150549,
+   "ess_fraction_full_length": 0.6391808526682288,
+   "mean_log_weight": -46.03479627973862,
+   "mean_log_weight_per_step": -0.4704446457852288,
+   "max_log_weight": 1.0,
+   "snis_value": 0.025239281536406706,
+   "mean_return": 0.0223558,
+   "mean_length": 97.8538,
+   "full_length_fraction": 0.9698
+  },
+  {
+   "pair": "goal_seek/wall_follow_left",
+   "logger": "wall_follow_left",
+   "target": "wall_follow_left",
+   "episodes": 5000,
+   "ess": 5000.0,
+   "ess_fraction": 1.0,
+   "ess_fraction_full_length": 1.0,
+   "mean_log_weight": 0.0,
+   "mean_log_weight_per_step": 0.0,
+   "max_log_weight": 1.0,
+   "snis_value": 0.0223558,
+   "mean_return": 0.0223558,
+   "mean_length": 97.8538,
+   "full_length_fraction": 0.9698
+  },
+  {
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "logger": "perturbed_goal_seek",
+   "target": "perturbed_goal_seek",
+   "episodes": 5000,
+   "ess": 5000.0,
+   "ess_fraction": 1.0,
+   "ess_fraction_full_length": 1.0,
+   "mean_log_weight": 0.0,
+   "mean_log_weight_per_step": 0.0,
+   "max_log_weight": 1.0,
+   "snis_value": 0.08175059999999999,
+   "mean_return": 0.08175059999999999,
+   "mean_length": 92.3566,
+   "full_length_fraction": 0.8712
+  },
+  {
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "logger": "perturbed_goal_seek",
+   "target": "wall_follow_right",
+   "episodes": 5000,
+   "ess": 3165.03236839221,
+   "ess_fraction": 0.633006473678442,
+   "ess_fraction_full_length": 0.7152057813772221,
+   "mean_log_weight": -55.61105265660267,
+   "mean_log_weight_per_step": -0.6021340397611289,
+   "max_log_weight": 1.0,
+   "snis_value": 0.012911355972776515,
+   "mean_return": 0.08175059999999999,
+   "mean_length": 92.3566,
+   "full_length_fraction": 0.8712
+  },
+  {
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "logger": "wall_follow_right",
+   "target": "perturbed_goal_seek",
+   "episodes": 5000,
+   "ess": 513.9044071815761,
+   "ess_fraction": 0.10278088143631521,
+   "ess_fraction_full_length": 0.6423064740106066,
+   "mean_log_weight": -46.244423823176525,
+   "mean_log_weight_per_step": -0.4735373235738052,
+   "max_log_weight": 133.9999999999996,
+   "snis_value": 0.023720411769837732,
+   "mean_return": 0.0243034,
+   "mean_length": 97.6574,
+   "full_length_fraction": 0.9678
+  },
+  {
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "logger": "wall_follow_right",
+   "target": "wall_follow_right",
+   "episodes": 5000,
+   "ess": 5000.0,
+   "ess_fraction": 1.0,
+   "ess_fraction_full_length": 1.0,
+   "mean_log_weight": 0.0,
+   "mean_log_weight_per_step": 0.0,
+   "max_log_weight": 1.0,
+   "snis_value": 0.0243034,
+   "mean_return": 0.0243034,
+   "mean_length": 97.6574,
+   "full_length_fraction": 0.9678
+  }
+ ],
+ "acceptance": {
+  "ess_pass": true,
+  "failing_cells": [],
+  "min_off_diagonal_ess_fraction": 0.10278088143631521,
+  "plumbing_max_abs_error": 0.0,
+  "plumbing_pass": true
+ }
+}
