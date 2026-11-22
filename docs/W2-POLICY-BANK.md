@@ -413,9 +413,8 @@ What this decision costs, stated plainly:
 - **The claim must be stated as a partial order.** No table in the report may
   rank all nine members from these logs.
 
-Status: the decision is recorded; no pairwise logs have been generated yet, and
-no selector comparison is reported. Section 5f reports the measured data-path
-outcome.
+Status: the decision is recorded. Section 5f reports the measured data-path
+outcome and section 5g the gate outcome.
 
 ## 5f. Pairwise data path measured: acceptance met, margin thin (21 November 2026)
 
@@ -470,6 +469,63 @@ Status: the data path passes its pre-gate checks at the declared configuration,
 with a thin margin; the estimator comparison — the actual W2 gate — has not
 been run.
 
+## 5g. The W2 gate, run: ordering recovered, magnitudes not (21 November 2026)
+
+The estimator comparison was run on the declared dataset. `scripts/run_w2_pairwise_gate.py`
+re-generates the four logs (5,000 episodes each, seed 21000000), verifies that
+their canonical hash equals the committed `ab6b2d7e…` and refuses to estimate
+otherwise, pools the two logs of each pair into one dataset with per-step
+`pscore`, cross-fits the Ridge Q-hat in two trajectory-level folds, and runs DM,
+PDIS, DR and SNDR.
+
+Result under the proposed rule of section 5e — sign agreement plus containment
+in the oracle's simultaneous 95% interval, both pairs:
+
+| pair | SNDR difference | oracle difference | oracle 95% | sign | inside |
+|---|---:|---:|---|---|---|
+| `goal_seek`/`wall_follow_left` | 0.2453 | 0.2706 | [0.2533, 0.2879] | yes | no |
+| `perturbed_goal_seek`/`wall_follow_right` | 0.0466 | 0.0611 | [0.0507, 0.0714] | yes | no |
+
+**The gate fails.** The predeclared estimator SNDR misses by 0.025 and 0.015
+(4.4 and 4.2 oracle standard errors). All eight cells across the four
+estimators have the oracle's sign and all eight lie below the interval, so the
+miss is one-signed, not noise. DM, PDIS and DR fail by more: DR by 0.049 and
+0.020, PDIS by 0.128 and 0.029, DM by 0.246 and 0.055. The predeclared choice
+was already the best of the four, so this is not an estimator swap away from
+passing.
+
+Why, measured (`reports/fourrooms-gate-diagnosis.md`, `.json`; derived from the
+committed artifacts, no rollouts re-run):
+
+- **The pooled estimate is diluted by the fallback log.** Both logs supply
+  comparable normalising mass, so a log that says little about the target still
+  carries about half the estimate. Pooled PDIS — the estimator without a Q-hat
+  baseline — sits within 0.005 of the equal-weight average of the two
+  per-logger SNIS cells in all four cases.
+- **The fallback log says almost nothing about the goal-seeking policy.** Its
+  estimate is 0.025 against a true 0.293, so pooling it in drags the estimate
+  down by about half of that gap. The Q-hat baseline recovers part of it
+  (SNDR is the closest of the four), not all.
+- **A post hoc counterfactual passes.** Estimating both policies from the
+  goal-seeking log alone gives 0.2844 and 0.0688, inside both intervals. It is
+  reported to isolate the mechanism and it is **not** a gate result: it drops
+  half the data and was chosen after seeing the failure.
+
+What the gate now says, and does not:
+
+- The stack **orders** both declared pairs correctly: 8 of 8 signs match.
+- The stack **does not recover the size** of either gap at this sample size.
+  The binding constraint is the declared pooling, not the estimators'
+  ordering ability.
+- Nothing about a nine-member ranking, nothing about the other seven members,
+  nothing about the OPE interval's own coverage, nothing about other horizons
+  or loggers.
+
+Status: the gate is a **failure under the proposed rule**, and the acceptance
+statistic was never ratified by the owner. The run is reported as "under the
+proposed rule", not as a settled verdict on the OPE stack. The next step is an
+owner decision, and the options are set out in section 7.
+
 ## 6. What is blocked
 
 - Environment and dataset licensing terms, and whether the bank study is in
@@ -495,14 +551,21 @@ behaviour-aware logging rescues the full bank and found that the single-mixture
 form does not (section 5d); chose the pairwise/partial-order form and declared
 its pair set (section 5e); generated the pairwise logs and passed the ESS and
 plumbing checks at the declared seed, with a thin, tail-driven margin measured
-across seeds (section 5f).
+across seeds (section 5f); ran the pairwise gate and found that it orders both
+pairs correctly but underestimates both differences, so it fails the proposed
+containment rule (section 5g).
 
 Next, in order:
 
 1. Owner decisions on licensing and release scope (section 6).
-2. Confirm the acceptance statistic proposed in section 5e (sign agreement plus
-   containment in the oracle's simultaneous interval, per pair, for SNDR).
-3. Run the pairwise selector comparison — the actual W2 gate — on the declared
-   dataset, and report it as a partial order on two pairs, never as a ranking
-   of the bank.
+2. Owner decision on the gate, now that it has failed under the proposed rule
+   (section 5g). The options are: (a) accept the failure as the W2 result and
+   change the protocol — more episodes per log, or a stratified normalisation
+   that weights each log by how much it can say about the target, both
+   preregistered and re-run; (b) revise the acceptance rule so it accounts for
+   the estimator's own sampling error, whose standard error is comparable to
+   the interval half-width; (c) something else. Re-running the same protocol
+   and hoping for a different outcome is not an option: the seed is declared
+   and no seed search is permitted.
+3. Ratify whichever acceptance statistic is used, before any further gate run.
 

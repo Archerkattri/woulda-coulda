@@ -1,0 +1,147 @@
+{
+ "protocol": {
+  "episodes_per_log": 5000,
+  "base_seed": 21000000,
+  "pairs": [
+   [
+    "goal_seek",
+    "wall_follow_left"
+   ],
+   [
+    "perturbed_goal_seek",
+    "wall_follow_right"
+   ]
+  ],
+  "gate_estimator": "sndr",
+  "acceptance": "sign matches the oracle and the estimate lies inside the oracle's simultaneous 95% interval",
+  "qhat": "Ridge reward-to-go, 2-fold cross-fitted by trajectory"
+ },
+ "dataset_sha256": "ab6b2d7ef65fc4fcb9ee9f8fe364534d606995949baa7739bd4e931482fb7f9a",
+ "results": [
+  {
+   "pair": [
+    "goal_seek",
+    "wall_follow_left"
+   ],
+   "episodes": 10000,
+   "values": {
+    "goal_seek": {
+     "dm": 0.08681840527332366,
+     "pdis": 0.16218303133092055,
+     "dr": 0.2528040597074474,
+     "sndr": 0.27208691341182967
+    },
+    "wall_follow_left": {
+     "dm": 0.06199720521812644,
+     "pdis": 0.01913875742416498,
+     "dr": 0.03099922050857583,
+     "sndr": 0.02682666555919809
+    }
+   },
+   "oracle": {
+    "diff": 0.2705644,
+    "lo": 0.2532576697956248,
+    "hi": 0.28787113020437516,
+    "se": 0.005770224483384136
+   },
+   "differences": {
+    "dm": 0.024821200055197216,
+    "pdis": 0.14304427390675556,
+    "dr": 0.22180483919887156,
+    "sndr": 0.24526024785263156
+   },
+   "gate": {
+    "dm": {
+     "difference": 0.024821200055197216,
+     "sign_matches": true,
+     "inside_oracle_interval": false,
+     "passes": false
+    },
+    "pdis": {
+     "difference": 0.14304427390675556,
+     "sign_matches": true,
+     "inside_oracle_interval": false,
+     "passes": false
+    },
+    "dr": {
+     "difference": 0.22180483919887156,
+     "sign_matches": true,
+     "inside_oracle_interval": false,
+     "passes": false
+    },
+    "sndr": {
+     "difference": 0.24526024785263156,
+     "sign_matches": true,
+     "inside_oracle_interval": false,
+     "passes": false
+    }
+   }
+  },
+  {
+   "pair": [
+    "perturbed_goal_seek",
+    "wall_follow_right"
+   ],
+   "episodes": 10000,
+   "values": {
+    "perturbed_goal_seek": {
+     "dm": 0.027887465478097714,
+     "pdis": 0.048689000582484813,
+     "dr": 0.06249910020151787,
+     "sndr": 0.06746824416694665
+    },
+    "wall_follow_right": {
+     "dm": 0.021758033810040454,
+     "pdis": 0.016237513802993004,
+     "dr": 0.021192326138873393,
+     "sndr": 0.020876519561933985
+    }
+   },
+   "oracle": {
+    "diff": 0.061063799999999994,
+    "lo": 0.050688951895687756,
+    "hi": 0.07143864810431223,
+    "se": 0.0034590706526273747
+   },
+   "differences": {
+    "dm": 0.00612943166805726,
+    "pdis": 0.032451486779491806,
+    "dr": 0.04130677406264448,
+    "sndr": 0.046591724605012666
+   },
+   "gate": {
+    "dm": {
+     "difference": 0.00612943166805726,
+     "sign_matches": true,
+     "inside_oracle_interval": false,
+     "passes": false
+    },
+    "pdis": {
+     "difference": 0.032451486779491806,
+     "sign_matches": true,
+     "inside_oracle_interval": false,
+     "passes": false
+    },
+    "dr": {
+     "difference": 0.04130677406264448,
+     "sign_matches": true,
+     "inside_oracle_interval": false,
+     "passes": false
+    },
+    "sndr": {
+     "difference": 0.046591724605012666,
+     "sign_matches": true,
+     "inside_oracle_interval": false,
+     "passes": false
+    }
+   }
+  }
+ ],
+ "gate_passes": {
+  "dm": false,
+  "pdis": false,
+  "dr": false,
+  "sndr": false
+ },
+ "gate_pass": false
+}

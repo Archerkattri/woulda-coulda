@@ -47,6 +47,10 @@ gate reads WEAK), no HPO/OPE method novelty. Gates measure; claims follow.
   the ESS and plumbing acceptance checks
 - `scripts/w2_pairwise_stability.py` — how much of that acceptance depends on
   the seed: ESS across six seeds, with the weight concentration that drives it
+- `scripts/run_w2_pairwise_gate.py` — the W2 gate: pools each declared pair's
+  logs, cross-fits the Q-hat, and tests sign + containment against the oracle
+- `scripts/w2_gate_diagnosis.py` — explains the gate outcome from the committed
+  artifacts: per-estimator error and the pooling dilution behind it
 - `docs/W2-POLICY-BANK.md` — as-run bank/oracle design, the identified
   generating environment, the overlap cliff, and the pairwise data-path decision
 - `tests/` — correctness, data/provenance, OPE and failure-gate checks
@@ -99,6 +103,17 @@ gate reads WEAK), no HPO/OPE method novelty. Gates measure; claims follow.
   is underfit; DR/SNDR replicate at 0.60/0.80/0.80. Signal, not estimator
   choice, is the bottleneck. Undefined pairs, tie fractions and constant
   splits are reported instead of being converted to 1.0.
+- `fourrooms-pairwise-logs.md` — the declared pairwise logs: ESS / n 0.103-0.639
+  in the four directed cells, plumbing exact, margin tail-driven (largest weight
+  134) and measured across six seeds
+- `fourrooms-pairwise-gate.md` — the W2 gate on that dataset: **fail under the
+  proposed rule.** SNDR 0.2453 against an oracle 0.2706 [0.2533, 0.2879] and
+  0.0466 against 0.0611 [0.0507, 0.0714]; all four estimators have the right
+  sign in all eight cells and all underestimate the gap
+- `fourrooms-gate-diagnosis.md` — why: the pooled value is close to the
+  equal-weight average of the two per-logger SNIS cells (residual ≤0.005), so
+  the fallback log, which estimates the goal-seeking policy at 0.025 against a
+  true 0.293, supplies about half the normalising weight
 - `license-check.md` — umaze card has no license field (verified) → CC-BY-4.0 + cite Fu et al. 2020
 
 ## Run
