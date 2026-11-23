@@ -570,7 +570,10 @@ its pair set (section 5e); generated the pairwise logs and passed the ESS and
 plumbing checks at the declared seed, with a thin, tail-driven margin measured
 across seeds (section 5f); ran the pairwise gate and found that it orders both
 pairs correctly but underestimates both differences, so it fails the proposed
-containment rule (section 5g).
+containment rule (section 5g); measured that more episodes do not shrink the
+shortfall within 500-5,000 per log and that the residual is bias rather than
+variance (section 5g, `reports/fourrooms-dilution-scaling.md`,
+`reports/fourrooms-gate-uncertainty.md`).
 
 Next, in order:
 
