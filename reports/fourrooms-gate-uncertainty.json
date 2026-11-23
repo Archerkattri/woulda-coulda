@@ -1,0 +1,59 @@
+{
+ "protocol": {
+  "episodes_per_log": 5000,
+  "base_seed": 21000000,
+  "bootstrap_reps": 1000,
+  "bootstrap_seed": 770001,
+  "resampling": "episodes within each log, with replacement, preserving n per logger",
+  "estimator": "pooled episode-level SNIS difference (the IS component, not SNDR)"
+ },
+ "dataset_sha256": "ab6b2d7ef65fc4fcb9ee9f8fe364534d606995949baa7739bd4e931482fb7f9a",
+ "results": [
+  {
+   "pair": "goal_seek/wall_follow_left",
+   "values": {
+    "goal_seek": 0.19788449810865708,
+    "wall_follow_left": 0.02294310072043992
+   },
+   "difference": 0.17494139738821715,
+   "bootstrap": {
+    "reps": 1000,
+    "se": 0.0036883655483396574,
+    "lo": 0.16778669997754747,
+    "hi": 0.18243602235419973
+   },
+   "oracle": {
+    "diff": 0.2705644,
+    "se": 0.005770224483384136,
+    "lo": 0.2532576697956248,
+    "hi": 0.28787113020437516
+   },
+   "error": -0.09562300261178283,
+   "error_in_bootstrap_se": -25.92557634500956,
+   "inside_bootstrap_ci": false
+  },
+  {
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "values": {
+    "perturbed_goal_seek": 0.05870322317558133,
+    "wall_follow_right": 0.019887912297423448
+   },
+   "difference": 0.038815310878157885,
+   "bootstrap": {
+    "reps": 1000,
+    "se": 0.003810270072234144,
+    "lo": 0.03249535936920401,
+    "hi": 0.04712252020476136
+   },
+   "oracle": {
+    "diff": 0.061063799999999994,
+    "se": 0.0034590706526273747,
+    "lo": 0.050688951895687756,
+    "hi": 0.07143864810431223
+   },
+   "error": -0.02224848912184211,
+   "error_in_bootstrap_se": -5.839084553079134,
+   "inside_bootstrap_ci": false
+  }
+ ]
+}

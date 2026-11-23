@@ -520,6 +520,14 @@ episodes do not move the estimate, so this is structural at the declared design
 rather than a wobble that a modestly larger run would fix. Beyond 5,000 episodes
 per log is untested.
 
+Nor is it a variance problem. A stratified bootstrap (1,000 resamples, episodes
+resampled within each log) puts the pooled IS difference's standard error at
+0.0037 and 0.0038, and the oracle lies 26 and 6 standard errors outside
+(`reports/fourrooms-gate-uncertainty.md`, `.json`). The estimate is precise and
+biased, so an acceptance rule widened for estimator uncertainty would still
+fail. That removes the second of the two proposed fixes and leaves the
+structural one.
+
 What the gate now says, and does not:
 
 - The stack **orders** both declared pairs correctly: 8 of 8 signs match.
@@ -568,14 +576,14 @@ Next, in order:
 
 1. Owner decisions on licensing and release scope (section 6).
 2. Owner decision on the gate, now that it has failed under the proposed rule
-   (section 5g). The options are: (a) accept the failure as the W2 result and
-   change the protocol — a stratified normalisation that weights each log by
-   how much it can say about the target (more episodes per log was tested and
-   does not move the estimate within 500–5,000 per log), both preregistered and
-   re-run; (b) revise the acceptance rule so it accounts for the estimator's
-   own sampling error, whose standard error is comparable to the interval
-   half-width; (c) something else. Re-running the same protocol and hoping for
-   a different outcome is not an option: the seed is declared and no seed
-   search is permitted.
+   (section 5g). Both proposed fixes were measured. More episodes do not move
+   the estimate between 500 and 5,000 per log, and the estimator's own sampling
+   error is small (bootstrap SE 0.0037-0.0038 against a miss of 0.025), so the
+   shortfall is bias, not variance. That leaves one structural option: a
+   stratified normalisation that weights each log by how much it can say about
+   the target, preregistered and re-run. Widening the acceptance rule for
+   estimator uncertainty would still fail. Re-running the same protocol and
+   hoping for a different outcome is not an option: the seed is declared and no
+   seed search is permitted.
 3. Ratify whichever acceptance statistic is used, before any further gate run.
 

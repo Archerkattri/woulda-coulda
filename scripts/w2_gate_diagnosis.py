@@ -234,9 +234,11 @@ def render(summary: dict) -> str:
         "say about the target. That is a protocol change: it needs to be "
         "declared before generation and re-run, not fitted to this outcome.",
         "- Or an acceptance rule that accounts for the estimator's own "
-        "sampling error. The current rule's half-width is 3.0 oracle SEs for "
-        "both pairs (the simultaneous critical value), so it demands an "
-        "accuracy the diluted design does not have.",
+        "sampling error. This was measured and it does not help: the pooled IS "
+        "difference has a bootstrap SE of 0.0037 and 0.0038, and the oracle "
+        "lies 26 and 6 standard errors away "
+        "(`reports/fourrooms-gate-uncertainty.md`). The estimate is precise and "
+        "wrong, so widening the rule for variance would still fail.",
         "",
         "## What this does not establish",
         "",
