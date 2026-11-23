@@ -223,8 +223,13 @@ def render(summary: dict) -> str:
         "",
         "## What would have to change (owner decision, none of it done here)",
         "",
-        "- More episodes per log. The estimators are consistent, so dilution "
-        "should shrink with n, but that is untested at this scale.",
+        "- More episodes per log. **Tested within range and it does not "
+        "help.** `reports/fourrooms-dilution-scaling.md` recomputes the pooled "
+        "difference at 500, 1,000, 2,000 and 5,000 episodes per log on this "
+        "dataset: it is flat (0.176, 0.176, 0.179, 0.175 against an oracle "
+        "0.271 for the first pair; 0.034, 0.035, 0.041, 0.039 against 0.061 "
+        "for the second). A modest increase in n is not the fix; beyond 5,000 "
+        "is untested.",
         "- A stratified normalisation that weights each log by how much it can "
         "say about the target. That is a protocol change: it needs to be "
         "declared before generation and re-run, not fitted to this outcome.",

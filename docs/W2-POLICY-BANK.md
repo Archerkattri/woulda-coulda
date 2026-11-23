@@ -511,6 +511,15 @@ committed artifacts, no rollouts re-run):
   reported to isolate the mechanism and it is **not** a gate result: it drops
   half the data and was chosen after seeing the failure.
 
+Is it just a small-sample effect? Tested on the same dataset
+(`reports/fourrooms-dilution-scaling.md`, hash-verified, no new data): the
+pooled difference is **flat** from 500 to 5,000 episodes per log — 0.176, 0.176,
+0.179, 0.175 against an oracle 0.271 for the first pair, and 0.034, 0.035,
+0.041, 0.039 against 0.061 for the second. Within the observed range, more
+episodes do not move the estimate, so this is structural at the declared design
+rather than a wobble that a modestly larger run would fix. Beyond 5,000 episodes
+per log is untested.
+
 What the gate now says, and does not:
 
 - The stack **orders** both declared pairs correctly: 8 of 8 signs match.
@@ -560,12 +569,13 @@ Next, in order:
 1. Owner decisions on licensing and release scope (section 6).
 2. Owner decision on the gate, now that it has failed under the proposed rule
    (section 5g). The options are: (a) accept the failure as the W2 result and
-   change the protocol — more episodes per log, or a stratified normalisation
-   that weights each log by how much it can say about the target, both
-   preregistered and re-run; (b) revise the acceptance rule so it accounts for
-   the estimator's own sampling error, whose standard error is comparable to
-   the interval half-width; (c) something else. Re-running the same protocol
-   and hoping for a different outcome is not an option: the seed is declared
-   and no seed search is permitted.
+   change the protocol — a stratified normalisation that weights each log by
+   how much it can say about the target (more episodes per log was tested and
+   does not move the estimate within 500–5,000 per log), both preregistered and
+   re-run; (b) revise the acceptance rule so it accounts for the estimator's
+   own sampling error, whose standard error is comparable to the interval
+   half-width; (c) something else. Re-running the same protocol and hoping for
+   a different outcome is not an option: the seed is declared and no seed
+   search is permitted.
 3. Ratify whichever acceptance statistic is used, before any further gate run.
 

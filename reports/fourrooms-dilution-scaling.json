@@ -1,0 +1,154 @@
+{
+ "protocol": {
+  "episodes_per_log_max": 5000,
+  "base_seed": 21000000,
+  "sizes": [
+   500,
+   1000,
+   2000,
+   5000
+  ],
+  "draws_per_size": 5,
+  "estimator": "episode-level SNIS over the pooled episodes of both logs (the IS component of the gate)",
+  "subsample": "seeded draws without replacement per log"
+ },
+ "dataset_sha256": "ab6b2d7ef65fc4fcb9ee9f8fe364534d606995949baa7739bd4e931482fb7f9a",
+ "rows": [
+  {
+   "pair": "goal_seek/wall_follow_left",
+   "episodes_per_log": 500,
+   "difference_mean": 0.17587085675918307,
+   "difference_sd": 0.00460698776081514,
+   "difference_min": 0.17056907207362415,
+   "difference_max": 0.18314786000264266,
+   "values": {
+    "goal_seek": 0.20118213778898686,
+    "wall_follow_left": 0.02531128102980375
+   },
+   "oracle": {
+    "diff": 0.2705644,
+    "lo": 0.2532576697956248,
+    "hi": 0.28787113020437516
+   }
+  },
+  {
+   "pair": "goal_seek/wall_follow_left",
+   "episodes_per_log": 1000,
+   "difference_mean": 0.1757114179569526,
+   "difference_sd": 0.008979829035803145,
+   "difference_min": 0.16602880016227253,
+   "difference_max": 0.18733648264877595,
+   "values": {
+    "goal_seek": 0.19816682820124978,
+    "wall_follow_left": 0.022455410244297196
+   },
+   "oracle": {
+    "diff": 0.2705644,
+    "lo": 0.2532576697956248,
+    "hi": 0.28787113020437516
+   }
+  },
+  {
+   "pair": "goal_seek/wall_follow_left",
+   "episodes_per_log": 2000,
+   "difference_mean": 0.1785888464285092,
+   "difference_sd": 0.002427657668100314,
+   "difference_min": 0.17562539312151884,
+   "difference_max": 0.18206643684457952,
+   "values": {
+    "goal_seek": 0.20020966224352105,
+    "wall_follow_left": 0.02162081581501181
+   },
+   "oracle": {
+    "diff": 0.2705644,
+    "lo": 0.2532576697956248,
+    "hi": 0.28787113020437516
+   }
+  },
+  {
+   "pair": "goal_seek/wall_follow_left",
+   "episodes_per_log": 5000,
+   "difference_mean": 0.17494139738821715,
+   "difference_sd": 1.3877787807814457e-17,
+   "difference_min": 0.17494139738821712,
+   "difference_max": 0.17494139738821715,
+   "values": {
+    "goal_seek": 0.19788449810865708,
+    "wall_follow_left": 0.02294310072043992
+   },
+   "oracle": {
+    "diff": 0.2705644,
+    "lo": 0.2532576697956248,
+    "hi": 0.28787113020437516
+   }
+  },
+  {
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "episodes_per_log": 500,
+   "difference_mean": 0.03393844204361655,
+   "difference_sd": 0.01268937626566806,
+   "difference_min": 0.018692211996321477,
+   "difference_max": 0.04833201606488943,
+   "values": {
+    "perturbed_goal_seek": 0.05915270393465446,
+    "wall_follow_right": 0.02521426189103792
+   },
+   "oracle": {
+    "diff": 0.061063799999999994,
+    "lo": 0.050688951895687756,
+    "hi": 0.07143864810431223
+   }
+  },
+  {
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "episodes_per_log": 1000,
+   "difference_mean": 0.034822313118873835,
+   "difference_sd": 0.00436593323582812,
+   "difference_min": 0.028174865936074548,
+   "difference_max": 0.037975427327622865,
+   "values": {
+    "perturbed_goal_seek": 0.05429328648321776,
+    "wall_follow_right": 0.01947097336434392
+   },
+   "oracle": {
+    "diff": 0.061063799999999994,
+    "lo": 0.050688951895687756,
+    "hi": 0.07143864810431223
+   }
+  },
+  {
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "episodes_per_log": 2000,
+   "difference_mean": 0.04081046419419158,
+   "difference_sd": 0.0029359138493651213,
+   "difference_min": 0.036558676848679014,
+   "difference_max": 0.04460743166780005,
+   "values": {
+    "perturbed_goal_seek": 0.06120916238265883,
+    "wall_follow_right": 0.020398698188467256
+   },
+   "oracle": {
+    "diff": 0.061063799999999994,
+    "lo": 0.050688951895687756,
+    "hi": 0.07143864810431223
+   }
+  },
+  {
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "episodes_per_log": 5000,
+   "difference_mean": 0.038815310878157885,
+   "difference_sd": 3.469446951953614e-18,
+   "difference_min": 0.03881531087815788,
+   "difference_max": 0.038815310878157885,
+   "values": {
+    "perturbed_goal_seek": 0.05870322317558133,
+    "wall_follow_right": 0.019887912297423448
+   },
+   "oracle": {
+    "diff": 0.061063799999999994,
+    "lo": 0.050688951895687756,
+    "hi": 0.07143864810431223
+   }
+  }
+ ]
+}

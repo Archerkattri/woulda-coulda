@@ -51,6 +51,8 @@ gate reads WEAK), no HPO/OPE method novelty. Gates measure; claims follow.
   logs, cross-fits the Q-hat, and tests sign + containment against the oracle
 - `scripts/w2_gate_diagnosis.py` — explains the gate outcome from the committed
   artifacts: per-estimator error and the pooling dilution behind it
+- `scripts/w2_dilution_scaling.py` — whether more episodes would shrink the
+  dilution: the pooled difference at 500-5,000 episodes per log, same dataset
 - `docs/W2-POLICY-BANK.md` — as-run bank/oracle design, the identified
   generating environment, the overlap cliff, and the pairwise data-path decision
 - `tests/` — correctness, data/provenance, OPE and failure-gate checks
@@ -114,6 +116,9 @@ gate reads WEAK), no HPO/OPE method novelty. Gates measure; claims follow.
   equal-weight average of the two per-logger SNIS cells (residual ≤0.005), so
   the fallback log, which estimates the goal-seeking policy at 0.025 against a
   true 0.293, supplies about half the normalising weight
+- `fourrooms-dilution-scaling.md` — and it is not a small-sample effect: the
+  pooled difference is flat from 500 to 5,000 episodes per log (0.176 → 0.175
+  against an oracle 0.271; 0.034 → 0.039 against 0.061)
 - `license-check.md` — umaze card has no license field (verified) → CC-BY-4.0 + cite Fu et al. 2020
 
 ## Run
