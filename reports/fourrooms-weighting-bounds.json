@@ -1,0 +1,129 @@
+{
+ "source": {
+  "diagnosis": "reports/fourrooms-gate-diagnosis.json",
+  "oracle": "reports/fourrooms-oracle.json",
+  "new_data": false
+ },
+ "protocol": {
+  "quantity": "pair difference of per-target two-log cell mixtures",
+  "lambda": "share of each target's estimate given to the pair's right-hand log; 0 uses the left log for both targets, 0.5 is equal weighting, 1 uses the right log only",
+  "ess_weights": "proportional to the per-logger ESS fraction",
+  "admissible_range": "exact solution of the linear difference against the oracle interval, intersected with [0, 1]"
+ },
+ "results": [
+  {
+   "pair": "goal_seek/wall_follow_left",
+   "cells": {
+    "goal_seek|goal_seek": 0.308234,
+    "goal_seek|wall_follow_left": 0.025239281536406706,
+    "wall_follow_left|goal_seek": 0.023821809458590613,
+    "wall_follow_left|wall_follow_left": 0.0223558
+   },
+   "ess_fraction": {
+    "goal_seek": {
+     "goal_seek": 1.0,
+     "wall_follow_left": 0.6393371499150549
+    },
+    "wall_follow_left": {
+     "goal_seek": 0.10554163611075873,
+     "wall_follow_left": 1.0
+    }
+   },
+   "ess_lambda": {
+    "goal_seek": 0.38999735347190984,
+    "wall_follow_left": 0.9045340015577802
+   },
+   "oracle": {
+    "diff": 0.2705644,
+    "lo": 0.2532576697956248,
+    "hi": 0.28787113020437516
+   },
+   "weightings": {
+    "equal": {
+     "difference": 0.14364783603890804,
+     "inside": false
+    },
+    "ess": {
+     "difference": 0.17537105469598036,
+     "inside": false
+    },
+    "own_only": {
+     "difference": 0.2858782,
+     "inside": true
+    },
+    "single_log": {
+     "difference": 0.28441219054140937,
+     "logger": "goal_seek",
+     "inside": true
+    }
+   },
+   "admissible": {
+    "at_lambda_0": 0.28441219054140937,
+    "slope": -0.28152870900500265,
+    "lo_crossing": -0.012286276860326609,
+    "hi_crossing": 0.11066196714321935,
+    "admissible_lower": 0.0,
+    "admissible_upper": 0.11066196714321935,
+    "contains_zero": true,
+    "contains_half": false
+   }
+  },
+  {
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "cells": {
+    "perturbed_goal_seek|perturbed_goal_seek": 0.08175059999999999,
+    "perturbed_goal_seek|wall_follow_right": 0.023720411769837732,
+    "wall_follow_right|perturbed_goal_seek": 0.012911355972776515,
+    "wall_follow_right|wall_follow_right": 0.0243034
+   },
+   "ess_fraction": {
+    "perturbed_goal_seek": {
+     "perturbed_goal_seek": 1.0,
+     "wall_follow_right": 0.10278088143631521
+    },
+    "wall_follow_right": {
+     "perturbed_goal_seek": 0.633006473678442,
+     "wall_follow_right": 1.0
+    }
+   },
+   "ess_lambda": {
+    "perturbed_goal_seek": 0.09320154453752265,
+    "wall_follow_right": 0.6123674438028662
+   },
+   "oracle": {
+    "diff": 0.061063799999999994,
+    "lo": 0.050688951895687756,
+    "hi": 0.07143864810431223
+   },
+   "weightings": {
+    "equal": {
+     "difference": 0.034128127898530605,
+     "inside": false
+    },
+    "ess": {
+     "difference": 0.05645462397372864,
+     "inside": true
+    },
+    "own_only": {
+     "difference": 0.05744719999999999,
+     "inside": true
+    },
+    "single_log": {
+     "difference": 0.06883924402722348,
+     "logger": "perturbed_goal_seek",
+     "inside": true
+    }
+   },
+   "admissible": {
+    "at_lambda_0": 0.06883924402722348,
+    "slope": -0.06942223225738575,
+    "lo_crossing": -0.03744339518572891,
+    "hi_crossing": 0.2614478322195515,
+    "admissible_lower": 0.0,
+    "admissible_upper": 0.2614478322195515,
+    "contains_zero": true,
+    "contains_half": false
+   }
+  }
+ ]
+}

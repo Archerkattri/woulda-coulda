@@ -573,20 +573,27 @@ pairs correctly but underestimates both differences, so it fails the proposed
 containment rule (section 5g); measured that more episodes do not shrink the
 shortfall within 500-5,000 per log and that the residual is bias rather than
 variance (section 5g, `reports/fourrooms-dilution-scaling.md`,
-`reports/fourrooms-gate-uncertainty.md`).
+`reports/fourrooms-gate-uncertainty.md`); measured that reweighting the
+declared logs cannot rescue it either, since the first pair tolerates at most
+11% of its estimate on the fallback log while ESS assigns 39%
+(`reports/fourrooms-weighting-bounds.md`).
 
 Next, in order:
 
 1. Owner decisions on licensing and release scope (section 6).
 2. Owner decision on the gate, now that it has failed under the proposed rule
-   (section 5g). Both proposed fixes were measured. More episodes do not move
-   the estimate between 500 and 5,000 per log, and the estimator's own sampling
-   error is small (bootstrap SE 0.0037-0.0038 against a miss of 0.025), so the
-   shortfall is bias, not variance. That leaves one structural option: a
-   stratified normalisation that weights each log by how much it can say about
-   the target, preregistered and re-run. Widening the acceptance rule for
-   estimator uncertainty would still fail. Re-running the same protocol and
-   hoping for a different outcome is not an option: the seed is declared and no
-   seed search is permitted.
+   (section 5g). All three cheap fixes have been measured and none works. More
+   episodes do not move the estimate between 500 and 5,000 per log; the
+   estimator's own sampling error is small (bootstrap SE 0.0037-0.0038 against
+   a miss of 0.025), so the shortfall is bias, not variance; and reweighting
+   the declared logs does not help either, because ESS-proportional weights,
+   the textbook stratified choice, still leave the first pair 0.078 below the
+   interval, and the pair tolerates at most 11% of its estimate on the fallback
+   log against the 39% ESS assigns (`reports/fourrooms-weighting-bounds.md`).
+   Whatever remains is a logging change: a logger with genuine support over
+   both targets' trajectories, so the weights are bounded by construction.
+   That is a new protocol, so it needs to be preregistered and approved before
+   it is run. Re-running the same protocol and hoping for a different outcome
+   is not an option: the seed is declared and no seed search is permitted.
 3. Ratify whichever acceptance statistic is used, before any further gate run.
 

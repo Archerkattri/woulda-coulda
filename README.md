@@ -53,8 +53,10 @@ gate reads WEAK), no HPO/OPE method novelty. Gates measure; claims follow.
   artifacts: per-estimator error and the pooling dilution behind it
 - `scripts/w2_dilution_scaling.py` — whether more episodes would shrink the
   dilution: the pooled difference at 500-5,000 episodes per log, same dataset
-- `scripts/w2_gate_uncertainty.py` — stratified episode bootstrap of the pooled
+- `scripts/w2_gate_uncertainty.py` - stratified episode bootstrap of the pooled
   difference: is the gate's shortfall bias or variance?
+- `scripts/w2_weighting_bounds.py` - can reweighting the declared logs rescue
+  it? Exact lambda range for each pair, against the natural weightings
 - `docs/W2-POLICY-BANK.md` — as-run bank/oracle design, the identified
   generating environment, the overlap cliff, and the pairwise data-path decision
 - `tests/` — correctness, data/provenance, OPE and failure-gate checks
@@ -124,6 +126,10 @@ gate reads WEAK), no HPO/OPE method novelty. Gates measure; claims follow.
 - `fourrooms-gate-uncertainty.md` — nor a variance problem: the bootstrap SE is
   0.0037-0.0038 and the oracle lies 26 and 6 SEs outside, so the shortfall is
   bias and widening the rule for estimator uncertainty would still fail
+- `fourrooms-weighting-bounds.md` — nor a weighting problem: ESS-proportional
+  weights (the textbook stratified fix) leave the first pair 0.078 below the
+  interval, and the pair tolerates at most 11% of its estimate on the fallback
+  log against the 39% ESS assigns, so reweighting these logs cannot rescue it
 - `license-check.md` — umaze card has no license field (verified) → CC-BY-4.0 + cite Fu et al. 2020
 
 ## Run

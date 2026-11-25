@@ -231,8 +231,11 @@ def render(summary: dict) -> str:
         "for the second). A modest increase in n is not the fix; beyond 5,000 "
         "is untested.",
         "- A stratified normalisation that weights each log by how much it can "
-        "say about the target. That is a protocol change: it needs to be "
-        "declared before generation and re-run, not fitted to this outcome.",
+        "say about the target. **Tested and it does not work either.** "
+        "ESS-proportional weights, the textbook choice, leave the first pair "
+        "0.078 below the interval, because for the goal-seeking target they "
+        "give the fallback log 39% of the weight while the pair tolerates at "
+        "most 11.1% (`reports/fourrooms-weighting-bounds.md`).",
         "- Or an acceptance rule that accounts for the estimator's own "
         "sampling error. This was measured and it does not help: the pooled IS "
         "difference has a bootstrap SE of 0.0037 and 0.0038, and the oracle "
