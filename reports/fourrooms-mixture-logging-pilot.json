@@ -1,0 +1,675 @@
+{
+ "simulator": {
+  "minigrid": "2.3.1",
+  "gymnasium": "1.0.0",
+  "env_id": "MiniGrid-FourRooms-v0",
+  "horizon": 100
+ },
+ "protocol": {
+  "status": "feasibility pilot; no gate estimate computed",
+  "logger": "mu = alpha*pi_A + (1-alpha)*pi_B per declared pair",
+  "alphas": [
+   0.3,
+   0.5,
+   0.6,
+   0.7,
+   0.8
+  ],
+  "episodes_per_log": 5000,
+  "grid_seed": 21000000,
+  "confirm_seeds": [
+   21001000,
+   21002000
+  ],
+  "pairs": [
+   [
+    "goal_seek",
+    "wall_follow_left"
+   ],
+   [
+    "perturbed_goal_seek",
+    "wall_follow_right"
+   ]
+  ],
+  "ess_threshold": 0.1,
+  "seed_rule": "reset seed = seed + episode index, common across pairs",
+  "action_rng": "default_rng(seed + 7919), as in the declared pairwise logs",
+  "step_bound": "pi_i/mu <= max(1/alpha, 1/(1-alpha)) at every step, depending on which member is the target",
+  "episode_bound": "none: the episode ratio is a product over up to 100 steps, so ESS is measured, not implied"
+ },
+ "grid": [
+  {
+   "episodes": 5000,
+   "ess": 19.143747357113917,
+   "ess_fraction": 0.0038287494714227834,
+   "mean_weight": 1.153020751292073,
+   "max_weight": 1236.7700000233112,
+   "quantiles": {
+    "q50": 0.8672870795078094,
+    "q90": 0.8672870795078155,
+    "q99": 2.8414784511991913,
+    "q100": 1072.6346413430986
+   },
+   "alpha": 0.3,
+   "pair": "goal_seek/wall_follow_left",
+   "seed": 21000000,
+   "logger": "goal_seek+wall_follow_left",
+   "target": "goal_seek",
+   "max_step_ratio": 3.276283618581907,
+   "mean_length": 83.4902,
+   "success_rate": 0.2858
+  },
+  {
+   "episodes": 5000,
+   "ess": 156.30518318752036,
+   "ess_fraction": 0.03126103663750407,
+   "mean_weight": 0.77333097921665,
+   "max_weight": 285.91885699194444,
+   "quantiles": {
+    "q50": 1.29310738464524,
+    "q90": 1.2931073846452492,
+    "q99": 1.8492147810483648,
+    "q100": 369.7237853856123
+   },
+   "alpha": 0.3,
+   "pair": "goal_seek/wall_follow_left",
+   "seed": 21000000,
+   "logger": "goal_seek+wall_follow_left",
+   "target": "wall_follow_left",
+   "max_step_ratio": 1.4240170031880977,
+   "mean_length": 83.4902,
+   "success_rate": 0.2858
+  },
+  {
+   "episodes": 5000,
+   "ess": 2795.6936338575806,
+   "ess_fraction": 0.5591387267715161,
+   "mean_weight": 0.6598118349821231,
+   "max_weight": 10.73403434938828,
+   "quantiles": {
+    "q50": 1.515583605782223,
+    "q90": 1.5155836057822338,
+    "q99": 1.5155836057822338,
+    "q100": 16.268326483836244
+   },
+   "alpha": 0.3,
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "seed": 21000000,
+   "logger": "perturbed_goal_seek+wall_follow_right",
+   "target": "perturbed_goal_seek",
+   "max_step_ratio": 3.276283618581907,
+   "mean_length": 85.174,
+   "success_rate": 0.2658
+  },
+  {
+   "episodes": 5000,
+   "ess": 1087.6159184125647,
+   "ess_fraction": 0.21752318368251294,
+   "mean_weight": 0.7272813332975026,
+   "max_weight": 69.53158017091869,
+   "quantiles": {
+    "q50": 1.3749837294269338,
+    "q90": 1.3749837294269436,
+    "q99": 2.7882255910166385,
+    "q100": 95.60479141635828
+   },
+   "alpha": 0.3,
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "seed": 21000000,
+   "logger": "perturbed_goal_seek+wall_follow_right",
+   "target": "wall_follow_right",
+   "max_step_ratio": 1.4240170031880977,
+   "mean_length": 85.174,
+   "success_rate": 0.2658
+  },
+  {
+   "episodes": 5000,
+   "ess": 231.82435362387886,
+   "ess_fraction": 0.04636487072477577,
+   "mean_weight": 1.0520779598452397,
+   "max_weight": 241.2171624069642,
+   "quantiles": {
+    "q50": 0.9504999041583324,
+    "q90": 0.9504999041583392,
+    "q99": 7.436270069058563,
+    "q100": 229.276889749166
+   },
+   "alpha": 0.5,
+   "pair": "goal_seek/wall_follow_left",
+   "seed": 21000000,
+   "logger": "goal_seek+wall_follow_left",
+   "target": "goal_seek",
+   "max_step_ratio": 1.9851851851851847,
+   "mean_length": 76.5064,
+   "success_rate": 0.327
+  },
+  {
+   "episodes": 5000,
+   "ess": 2372.863076974225,
+   "ess_fraction": 0.47457261539484497,
+   "mean_weight": 0.6853317543416612,
+   "max_weight": 30.832243533376023,
+   "quantiles": {
+    "q50": 1.4591473307122755,
+    "q90": 1.4591473307122858,
+    "q99": 2.8966776639325262,
+    "q100": 44.98878585159676
+   },
+   "alpha": 0.5,
+   "pair": "goal_seek/wall_follow_left",
+   "seed": 21000000,
+   "logger": "goal_seek+wall_follow_left",
+   "target": "wall_follow_left",
+   "max_step_ratio": 1.9851851851851847,
+   "mean_length": 76.5064,
+   "success_rate": 0.327
+  },
+  {
+   "episodes": 5000,
+   "ess": 1400.3204082683333,
+   "ess_fraction": 0.28006408165366664,
+   "mean_weight": 0.7170755081561214,
+   "max_weight": 30.832243533375667,
+   "quantiles": {
+    "q50": 1.394553277340833,
+    "q90": 1.3945532773408427,
+    "q99": 2.7684465061284795,
+    "q100": 42.997206267240045
+   },
+   "alpha": 0.5,
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "seed": 21000000,
+   "logger": "perturbed_goal_seek+wall_follow_right",
+   "target": "perturbed_goal_seek",
+   "max_step_ratio": 1.9851851851851847,
+   "mean_length": 79.8062,
+   "success_rate": 0.3136
+  },
+  {
+   "episodes": 5000,
+   "ess": 747.9960053148557,
+   "ess_fraction": 0.14959920106297114,
+   "mean_weight": 0.7010052198127541,
+   "max_weight": 110.18172290015993,
+   "quantiles": {
+    "q50": 1.4265229013088976,
+    "q90": 1.4265229013089076,
+    "q99": 2.8319121300058256,
+    "q100": 157.17675102275027
+   },
+   "alpha": 0.5,
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "seed": 21000000,
+   "logger": "perturbed_goal_seek+wall_follow_right",
+   "target": "wall_follow_right",
+   "max_step_ratio": 1.9851851851851847,
+   "mean_length": 79.8062,
+   "success_rate": 0.3136
+  },
+  {
+   "episodes": 5000,
+   "ess": 880.7660512306876,
+   "ess_fraction": 0.17615321024613753,
+   "mean_weight": 0.9600328874789104,
+   "max_weight": 57.21995352415702,
+   "quantiles": {
+    "q50": 1.0416309826906442,
+    "q90": 1.0416309826906518,
+    "q99": 7.8793000596881875,
+    "q100": 59.6020764188811
+   },
+   "alpha": 0.6,
+   "pair": "goal_seek/wall_follow_left",
+   "seed": 21000000,
+   "logger": "goal_seek+wall_follow_left",
+   "target": "goal_seek",
+   "max_step_ratio": 1.6584158415841581,
+   "mean_length": 74.5412,
+   "success_rate": 0.3364
+  },
+  {
+   "episodes": 5000,
+   "ess": 1815.5668016656464,
+   "ess_fraction": 0.3631133603331293,
+   "mean_weight": 0.6825199672568926,
+   "max_weight": 37.361305854221975,
+   "quantiles": {
+    "q50": 1.465158600442254,
+    "q90": 1.4651586004422645,
+    "q99": 3.622347831351588,
+    "q100": 54.74023859606725
+   },
+   "alpha": 0.6,
+   "pair": "goal_seek/wall_follow_left",
+   "seed": 21000000,
+   "logger": "goal_seek+wall_follow_left",
+   "target": "wall_follow_left",
+   "max_step_ratio": 2.472324723247232,
+   "mean_length": 74.5412,
+   "success_rate": 0.3364
+  },
+  {
+   "episodes": 5000,
+   "ess": 195.92564906993255,
+   "ess_fraction": 0.03918512981398651,
+   "mean_weight": 0.8272066199128566,
+   "max_weight": 166.14320732594248,
+   "quantiles": {
+    "q50": 1.208887811010665,
+    "q90": 1.2088878110106733,
+    "q99": 3.3248562540602093,
+    "q100": 200.84849821855107
+   },
+   "alpha": 0.6,
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "seed": 21000000,
+   "logger": "perturbed_goal_seek+wall_follow_right",
+   "target": "perturbed_goal_seek",
+   "max_step_ratio": 1.6584158415841581,
+   "mean_length": 78.3296,
+   "success_rate": 0.322
+  },
+  {
+   "episodes": 5000,
+   "ess": 2486.9509934684907,
+   "ess_fraction": 0.4973901986936981,
+   "mean_weight": 0.6845373881966244,
+   "max_weight": 15.111811770886721,
+   "quantiles": {
+    "q50": 1.4608405870049173,
+    "q90": 1.4608405870049277,
+    "q99": 3.611672299975275,
+    "q100": 22.07594797809013
+   },
+   "alpha": 0.6,
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "seed": 21000000,
+   "logger": "perturbed_goal_seek+wall_follow_right",
+   "target": "wall_follow_right",
+   "max_step_ratio": 2.472324723247232,
+   "mean_length": 78.3296,
+   "success_rate": 0.322
+  },
+  {
+   "episodes": 5000,
+   "ess": 1542.7517959429406,
+   "ess_fraction": 0.30855035918858814,
+   "mean_weight": 0.9970810885338933,
+   "max_weight": 24.07889619317701,
+   "quantiles": {
+    "q50": 1.002927456452275,
+    "q90": 1.0029274564522823,
+    "q99": 8.362970608741147,
+    "q100": 24.149386113201558
+   },
+   "alpha": 0.7,
+   "pair": "goal_seek/wall_follow_left",
+   "seed": 21000000,
+   "logger": "goal_seek+wall_follow_left",
+   "target": "goal_seek",
+   "max_step_ratio": 1.4240170031880977,
+   "mean_length": 72.6568,
+   "success_rate": 0.3446
+  },
+  {
+   "episodes": 5000,
+   "ess": 2786.6530340160148,
+   "ess_fraction": 0.5573306068032029,
+   "mean_weight": 0.6677602441333486,
+   "max_weight": 10.734034349388699,
+   "quantiles": {
+    "q50": 1.4975434802918546,
+    "q90": 1.4975434802918652,
+    "q99": 1.4975434802918652,
+    "q100": 16.074683157155977
+   },
+   "alpha": 0.7,
+   "pair": "goal_seek/wall_follow_left",
+   "seed": 21000000,
+   "logger": "goal_seek+wall_follow_left",
+   "target": "wall_follow_left",
+   "max_step_ratio": 3.276283618581906,
+   "mean_length": 72.6568,
+   "success_rate": 0.3446
+  },
+  {
+   "episodes": 5000,
+   "ess": 1101.1302966980188,
+   "ess_fraction": 0.22022605933960376,
+   "mean_weight": 0.749789195854183,
+   "max_weight": 83.00910198230497,
+   "quantiles": {
+    "q50": 1.3337082016242565,
+    "q90": 1.333708201624266,
+    "q99": 3.234978125981686,
+    "q100": 110.70992012326526
+   },
+   "alpha": 0.7,
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "seed": 21000000,
+   "logger": "perturbed_goal_seek+wall_follow_right",
+   "target": "perturbed_goal_seek",
+   "max_step_ratio": 1.4240170031880977,
+   "mean_length": 77.3724,
+   "success_rate": 0.325
+  },
+  {
+   "episodes": 5000,
+   "ess": 2233.6082245967204,
+   "ess_fraction": 0.4467216449193441,
+   "mean_weight": 0.6752559830935511,
+   "max_weight": 35.167740900196335,
+   "quantiles": {
+    "q50": 1.4809198660020433,
+    "q90": 1.4809198660020537,
+    "q99": 1.4809198660020537,
+    "q100": 52.080606141513705
+   },
+   "alpha": 0.7,
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "seed": 21000000,
+   "logger": "perturbed_goal_seek+wall_follow_right",
+   "target": "wall_follow_right",
+   "max_step_ratio": 3.276283618581906,
+   "mean_length": 77.3724,
+   "success_rate": 0.325
+  },
+  {
+   "episodes": 5000,
+   "ess": 2892.4625399202337,
+   "ess_fraction": 0.5784925079840467,
+   "mean_weight": 1.0001344369944813,
+   "max_weight": 9.141241234993803,
+   "quantiles": {
+    "q50": 0.9998655810763999,
+    "q90": 1.5564768034885814,
+    "q99": 4.705927560484128,
+    "q100": 9.140012479186693
+   },
+   "alpha": 0.8,
+   "pair": "goal_seek/wall_follow_left",
+   "seed": 21000000,
+   "logger": "goal_seek+wall_follow_left",
+   "target": "goal_seek",
+   "max_step_ratio": 1.2476722532588451,
+   "mean_length": 71.4708,
+   "success_rate": 0.3478
+  },
+  {
+   "episodes": 5000,
+   "ess": 696.8227357364838,
+   "ess_fraction": 0.13936454714729676,
+   "mean_weight": 0.684172338599312,
+   "max_weight": 114.44245058734923,
+   "quantiles": {
+    "q50": 1.4616200386692961,
+    "q90": 1.4616200386693066,
+    "q99": 1.4616200386693066,
+    "q100": 167.27137905289158
+   },
+   "alpha": 0.8,
+   "pair": "goal_seek/wall_follow_left",
+   "seed": 21000000,
+   "logger": "goal_seek+wall_follow_left",
+   "target": "wall_follow_left",
+   "max_step_ratio": 4.855072463768115,
+   "mean_length": 71.4708,
+   "success_rate": 0.3478
+  },
+  {
+   "episodes": 5000,
+   "ess": 14.1433775450689,
+   "ess_fraction": 0.00282867550901378,
+   "mean_weight": 1.1588707972652177,
+   "max_weight": 1483.6008075199068,
+   "quantiles": {
+    "q50": 0.8629089647955815,
+    "q90": 0.8629089647955877,
+    "q99": 2.608960872734364,
+    "q100": 1280.2124369869007
+   },
+   "alpha": 0.8,
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "seed": 21000000,
+   "logger": "perturbed_goal_seek+wall_follow_right",
+   "target": "perturbed_goal_seek",
+   "max_step_ratio": 1.2476722532588451,
+   "mean_length": 77.2118,
+   "success_rate": 0.3302
+  },
+  {
+   "episodes": 5000,
+   "ess": 2071.8585825754567,
+   "ess_fraction": 0.41437171651509136,
+   "mean_weight": 0.677882091857553,
+   "max_weight": 23.571728628439423,
+   "quantiles": {
+    "q50": 1.4751827965535544,
+    "q90": 1.475182796553565,
+    "q99": 1.475182796553565,
+    "q100": 34.772608557702995
+   },
+   "alpha": 0.8,
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "seed": 21000000,
+   "logger": "perturbed_goal_seek+wall_follow_right",
+   "target": "wall_follow_right",
+   "max_step_ratio": 4.855072463768115,
+   "mean_length": 77.2118,
+   "success_rate": 0.3302
+  }
+ ],
+ "selection": {
+  "rule": "smallest alpha in the grid with ESS / n >= 0.10 in all four cells at seed 21000000",
+  "threshold": 0.1,
+  "rows": [
+   {
+    "alpha": 0.3,
+    "min_ess_fraction": 0.0038287494714227834,
+    "clears": false
+   },
+   {
+    "alpha": 0.5,
+    "min_ess_fraction": 0.04636487072477577,
+    "clears": false
+   },
+   {
+    "alpha": 0.6,
+    "min_ess_fraction": 0.03918512981398651,
+    "clears": false
+   },
+   {
+    "alpha": 0.7,
+    "min_ess_fraction": 0.22022605933960376,
+    "clears": true
+   },
+   {
+    "alpha": 0.8,
+    "min_ess_fraction": 0.00282867550901378,
+    "clears": false
+   }
+  ],
+  "selected_alpha": 0.7
+ },
+ "confirmation": [
+  {
+   "episodes": 5000,
+   "ess": 1747.286294864713,
+   "ess_fraction": 0.3494572589729426,
+   "mean_weight": 0.9564727995341871,
+   "max_weight": 24.07889619317702,
+   "quantiles": {
+    "q50": 1.045508037956758,
+    "q90": 1.0455080379567654,
+    "q99": 6.122139915487407,
+    "q100": 25.174679515093132
+   },
+   "alpha": 0.7,
+   "pair": "goal_seek/wall_follow_left",
+   "seed": 21001000,
+   "logger": "goal_seek+wall_follow_left",
+   "target": "goal_seek",
+   "max_step_ratio": 1.4240170031880977,
+   "mean_length": 72.8414,
+   "success_rate": 0.3458
+  },
+  {
+   "episodes": 5000,
+   "ess": 2726.301924393264,
+   "ess_fraction": 0.5452603848786528,
+   "mean_weight": 0.6728142177174531,
+   "max_weight": 10.734034349388622,
+   "quantiles": {
+    "q50": 1.4862943940045494,
+    "q90": 1.4862943940045596,
+    "q99": 1.4862943940045596,
+    "q100": 15.953935078548692
+   },
+   "alpha": 0.7,
+   "pair": "goal_seek/wall_follow_left",
+   "seed": 21001000,
+   "logger": "goal_seek+wall_follow_left",
+   "target": "wall_follow_left",
+   "max_step_ratio": 3.276283618581906,
+   "mean_length": 72.8414,
+   "success_rate": 0.3458
+  },
+  {
+   "episodes": 5000,
+   "ess": 2867.2320991209203,
+   "ess_fraction": 0.5734464198241841,
+   "mean_weight": 0.7139702436850821,
+   "max_weight": 11.87425099132904,
+   "quantiles": {
+    "q50": 1.400618595585436,
+    "q90": 1.400618595585446,
+    "q99": 2.8402085987539247,
+    "q100": 16.63129674710437
+   },
+   "alpha": 0.7,
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "seed": 21001000,
+   "logger": "perturbed_goal_seek+wall_follow_right",
+   "target": "perturbed_goal_seek",
+   "max_step_ratio": 1.4240170031880977,
+   "mean_length": 77.5216,
+   "success_rate": 0.3242
+  },
+  {
+   "episodes": 5000,
+   "ess": 1732.839035535293,
+   "ess_fraction": 0.3465678071070586,
+   "mean_weight": 0.6880145469522502,
+   "max_weight": 35.16774090019546,
+   "quantiles": {
+    "q50": 1.4534576404376465,
+    "q90": 1.4534576404376567,
+    "q99": 1.4534576404376567,
+    "q100": 51.11482170832097
+   },
+   "alpha": 0.7,
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "seed": 21001000,
+   "logger": "perturbed_goal_seek+wall_follow_right",
+   "target": "wall_follow_right",
+   "max_step_ratio": 3.276283618581906,
+   "mean_length": 77.5216,
+   "success_rate": 0.3242
+  },
+  {
+   "episodes": 5000,
+   "ess": 1582.4936952547373,
+   "ess_fraction": 0.31649873905094744,
+   "mean_weight": 1.0041910822320084,
+   "max_weight": 34.2887575970852,
+   "quantiles": {
+    "q50": 0.9958264096284518,
+    "q90": 0.9958264096284588,
+    "q99": 8.303758104888614,
+    "q100": 34.1456503685259
+   },
+   "alpha": 0.7,
+   "pair": "goal_seek/wall_follow_left",
+   "seed": 21002000,
+   "logger": "goal_seek+wall_follow_left",
+   "target": "goal_seek",
+   "max_step_ratio": 1.4240170031880977,
+   "mean_length": 72.8582,
+   "success_rate": 0.342
+  },
+  {
+   "episodes": 5000,
+   "ess": 2072.4385943598927,
+   "ess_fraction": 0.41448771887197855,
+   "mean_weight": 0.6878972350776232,
+   "max_weight": 35.167740900196456,
+   "quantiles": {
+    "q50": 1.4537055086246318,
+    "q90": 1.4537055086246422,
+    "q99": 1.4537055086246422,
+    "q100": 51.12353867249973
+   },
+   "alpha": 0.7,
+   "pair": "goal_seek/wall_follow_left",
+   "seed": 21002000,
+   "logger": "goal_seek+wall_follow_left",
+   "target": "wall_follow_left",
+   "max_step_ratio": 3.276283618581906,
+   "mean_length": 72.8582,
+   "success_rate": 0.342
+  },
+  {
+   "episodes": 5000,
+   "ess": 2223.848074008141,
+   "ess_fraction": 0.4447696148016282,
+   "mean_weight": 0.7300389153425056,
+   "max_weight": 24.07889619317701,
+   "quantiles": {
+    "q50": 1.3697899919908094,
+    "q90": 1.3697899919908192,
+    "q99": 2.7776936033847326,
+    "q100": 32.9830310235997
+   },
+   "alpha": 0.7,
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "seed": 21002000,
+   "logger": "perturbed_goal_seek+wall_follow_right",
+   "target": "perturbed_goal_seek",
+   "max_step_ratio": 1.4240170031880977,
+   "mean_length": 77.7404,
+   "success_rate": 0.3196
+  },
+  {
+   "episodes": 5000,
+   "ess": 2590.3532287093058,
+   "ess_fraction": 0.5180706457418611,
+   "mean_weight": 0.6863992067484386,
+   "max_weight": 10.734034349388642,
+   "quantiles": {
+    "q50": 1.4568781405461397,
+    "q90": 1.4568781405461497,
+    "q99": 4.773145986141371,
+    "q100": 15.638180003495826
+   },
+   "alpha": 0.7,
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "seed": 21002000,
+   "logger": "perturbed_goal_seek+wall_follow_right",
+   "target": "wall_follow_right",
+   "max_step_ratio": 3.276283618581906,
+   "mean_length": 77.7404,
+   "success_rate": 0.3196
+  }
+ ],
+ "checks": {
+  "max_step_ratio": 4.855072463768115,
+  "step_ratio_bound_holds": true,
+  "min_step_bound_margin": 1.0074626865671643,
+  "success_rate_range": [
+   0.2658,
+   0.3478
+  ],
+  "all_logs_contain_successes": true,
+  "selected_worst_ess_fraction": 0.22022605933960376
+ }
+}

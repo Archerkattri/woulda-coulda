@@ -57,6 +57,9 @@ gate reads WEAK), no HPO/OPE method novelty. Gates measure; claims follow.
   difference: is the gate's shortfall bias or variance?
 - `scripts/w2_weighting_bounds.py` - can reweighting the declared logs rescue
   it? Exact lambda range for each pair, against the natural weightings
+- `scripts/w2_mixture_logging_pilot.py` - the approved logging change: a
+  per-pair behaviour mixture, swept over a declared alpha grid, weights and ESS
+  only (no value estimate)
 - `docs/W2-POLICY-BANK.md` — as-run bank/oracle design, the identified
   generating environment, the overlap cliff, and the pairwise data-path decision
 - `tests/` — correctness, data/provenance, OPE and failure-gate checks
@@ -130,6 +133,11 @@ gate reads WEAK), no HPO/OPE method novelty. Gates measure; claims follow.
   weights (the textbook stratified fix) leave the first pair 0.078 below the
   interval, and the pair tolerates at most 11% of its estimate on the fallback
   log against the 39% ESS assigns, so reweighting these logs cannot rescue it
+- `fourrooms-mixture-logging-pilot.md` — the logging change, piloted: a
+  per-pair behaviour mixture clears ESS / n >= 0.10 at alpha 0.7 (worst grid
+  cell 0.220; confirmation seeds 0.316-0.573), but the pass is non-monotone in
+  alpha and the failed design passed the same check, so this licenses a
+  preregistered gate run, not a gate result
 - `license-check.md` — umaze card has no license field (verified) → CC-BY-4.0 + cite Fu et al. 2020
 
 ## Run

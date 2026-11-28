@@ -540,8 +540,88 @@ What the gate now says, and does not:
 
 Status: the gate is a **failure under the proposed rule**, and the acceptance
 statistic was never ratified by the owner. The run is reported as "under the
-proposed rule", not as a settled verdict on the OPE stack. The next step is an
-owner decision, and the options are set out in section 7.
+proposed rule", not as a settled verdict on the OPE stack. The next step is the
+logging change measured in section 5h, and then an owner decision on the
+acceptance statistic (section 7).
+
+## 5h. Mixture-logging pilot: a per-pair behaviour mixture clears the data-path check (25 November 2026, recorded 28 November)
+
+Section 5g left one structural option: a logger with genuine support over both
+targets' trajectories. The owner approved piloting it on 25 November. This is a
+**data-path pilot only**: it computes weights, ESS and coverage, and no return,
+SNIS, pair difference or oracle value. A test in
+`tests/test_mixture_logging_pilot.py` fails if a value estimate appears in the
+artifact, so it cannot be quoted as a gate result.
+
+**Design.** For each declared pair, log with
+
+    mu(a|s) = alpha * pi_A(a|s) + (1 - alpha) * pi_B(a|s),
+
+declared before generation. Both members are components, so the *step-level*
+ratio satisfies `pi_i/mu <= max(1/alpha, 1/(1-alpha))`. That bound does not
+carry to the episode, which is a product over up to 100 steps, so ESS is
+measured rather than implied. Because the mixture weight is itself a design
+choice, alpha was treated as a declared parameter and swept on a fixed grid
+`{0.3, 0.5, 0.6, 0.7, 0.8}` at 5,000 episodes per log, with the selection rule
+fixed before any cell was computed:
+
+> choose the smallest alpha whose four (pair, target) cells all have
+> ESS / n >= 0.10 at the declared seed 21000000; if none does, the design fails
+> this check and no confirmation run is made.
+
+The selected alpha is then confirmed on two further declared seeds,
+21001000 and 21002000. Seeds were not searched.
+
+**Result** (`reports/fourrooms-mixture-logging-pilot.md`, `.json`):
+
+| alpha | worst grid ESS / n | clears |
+|---:|---:|---|
+| 0.3 | 0.004 | no |
+| 0.5 | 0.046 | no |
+| 0.6 | 0.039 | no |
+| 0.7 | 0.220 | yes |
+| 0.8 | 0.003 | no |
+
+At alpha 0.7 the four grid cells are 0.309, 0.557, 0.220 and 0.447; the two
+confirmation seeds give 0.316-0.573 across their eight cells, all above the
+threshold. Every log contains successful episodes (success rate 0.266-0.348
+across all cells), which is the coverage the fallback-only log lacked: half of
+each pair's episodes are driven by each member by construction. The per-step
+ratio stays inside its per-alpha ceiling in every cell; the tightest cell sits
+at 99.3% of its bound, so the bound is nearly saturated and is a correctness
+check on the arithmetic rather than a margin.
+
+**Two limits on that pass.**
+
+1. It is not monotone in alpha. 0.3, 0.5, 0.6 and 0.8 each fail at least one
+   cell, and the failing cell moves between members (at 0.5 the goal-seeking
+   cell collapses to 0.046; at 0.8 the perturbed-goal cell collapses to 0.003).
+   So alpha 0.7 is a workable region at these three seeds, not evidence of a
+   smooth margin, and a future protocol should declare it rather than treat it
+   as robust.
+2. ESS health is necessary but demonstrably not sufficient. The declared
+   single-policy logs passed this same 0.10 check in all four cells
+   (0.103-0.639) and the gate still failed, because a healthy weight
+   distribution says nothing about whether the returns attached to the
+   high-weight episodes belong to the target. What the mixture changes is the
+   trajectory mass, not the ESS statistic; only a value estimate can test
+   whether that helped.
+
+One measurement correction is also recorded: at 100 episodes alpha 0.5 showed
+ESS / n 0.54-0.61 and looked healthy, while at 5,000 episodes the goal cell is
+0.046. ESS falls as the weight tail appears with n, so alpha must never be
+chosen on a small run. The grid above is at the protocol's own size for this
+reason.
+
+**What this licenses.** A preregistered gate run at alpha 0.7 on these pairs,
+with the acceptance statistic ratified first. It does not license one now, and
+it does not show the gate would pass: the pilot measured the data path, and the
+check it passes is one the failed design also passed.
+
+**What it does not establish.** Nothing about gate accuracy; nothing about the
+other seven bank members; nothing about alphas outside the grid (not extended
+after seeing these cells); and the success rate is a trajectory fact, not a
+value.
 
 ## 6. What is blocked
 
@@ -576,7 +656,12 @@ variance (section 5g, `reports/fourrooms-dilution-scaling.md`,
 `reports/fourrooms-gate-uncertainty.md`); measured that reweighting the
 declared logs cannot rescue it either, since the first pair tolerates at most
 11% of its estimate on the fallback log while ESS assigns 39%
-(`reports/fourrooms-weighting-bounds.md`).
+(`reports/fourrooms-weighting-bounds.md`); and piloted the support-covering
+logger the owner approved, a per-pair behaviour mixture, which clears the ESS
+check at alpha 0.7 on the grid seed and on two confirmation seeds, with the
+caveats that the pass is non-monotone in alpha and that the failed design
+passed the same ESS check (section 5h,
+`reports/fourrooms-mixture-logging-pilot.md`).
 
 Next, in order:
 
@@ -590,10 +675,10 @@ Next, in order:
    the textbook stratified choice, still leave the first pair 0.078 below the
    interval, and the pair tolerates at most 11% of its estimate on the fallback
    log against the 39% ESS assigns (`reports/fourrooms-weighting-bounds.md`).
-   Whatever remains is a logging change: a logger with genuine support over
-   both targets' trajectories, so the weights are bounded by construction.
-   That is a new protocol, so it needs to be preregistered and approved before
-   it is run. Re-running the same protocol and hoping for a different outcome
-   is not an option: the seed is declared and no seed search is permitted.
+   The support-covering logger is now measured (section 5h) and clears the
+   data-path check at alpha 0.7, so the remaining choice is whether to
+   preregister and run the gate on that logger. Re-running the same protocol
+   and hoping for a different outcome is not an option: the seed is declared
+   and no seed search is permitted.
 3. Ratify whichever acceptance statistic is used, before any further gate run.
 
