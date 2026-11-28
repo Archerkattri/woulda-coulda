@@ -1,12 +1,24 @@
-# woulda-coulda — Replay Reliability + Off-Policy Evaluation
+# woulda-coulda
 
-**A CPU-only, SQLite-lineaged harness that replays logged RL episodes at
-laptop scale, scores candidate policies with off-policy evaluation
-(SCOPE-RL zoo: DM/PDIS/DR/SNDR), and tunes replay topology with Optuna
-Hyperband — with prospective dev/select/final gates that decide whether
-replay-predicted ranks replicate on held-out data.**
+> **Replay reliability + off-policy evaluation harness with prospective gates.**
+> A CPU-only, SQLite-lineaged system that replays logged RL episodes at laptop
+> scale, scores candidate policies with off-policy evaluation (DM/PDIS/DR/SNDR),
+> and tunes replay topology with Optuna Hyperband — with gates that decide
+> whether replay-predicted ranks replicate on held-out data.
+
+[![CI](https://img.shields.io/github/actions/workflow/status/Archerkattri/woulda-coulda/ci.yml?branch=main&label=CI)](https://github.com/Archerkattri/woulda-coulda/actions)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)](pyproject.toml)
 
 ---
+
+## Who this is for
+
+Researchers and engineers who need to know whether replay-predicted policy
+rankings replicate on held-out data — and who want every claim gated by
+prospective evidence, not post-hoc analysis. If you are building an
+off-policy evaluation pipeline and need to know whether your replay
+results are trustworthy, this harness measures that directly.
 
 ## What it does
 
@@ -18,8 +30,8 @@ replay-predicted ranks replicate on held-out data.**
 - **Tunes replay topology** (worker count, batch shape) with Optuna Hyperband
   under equal-budget comparison.
 - **Gates every claim** against prospective data: dev / select / calibration /
-  final splits, locked final evaluation, and a four-member policy bank with a
-  5,000-rollout oracle.
+  final splits, locked final evaluation, and a policy bank with a 5,000-rollout
+  oracle.
 
 ## What it does NOT claim
 
@@ -29,14 +41,13 @@ replay-predicted ranks replicate on held-out data.**
 - **No nine-member ranking.** The W2 gate is a partial order on two nested
   pairs, and it closed as a negative result.
 
-## Key Results
+## Key results
 
 | Study | Result |
 |---|---|
 | **W2 gate (mixture logger)** | FAIL under ratified rule. SNDR 0.1752 vs oracle 0.2706 [0.2533, 0.2879] and 0.1579 vs 0.0611 [0.0507, 0.0714]. Data path satisfied (ESS/n 0.220–0.557, exact match to pilot). Gate sequence closes as negative result. |
 | **W2 gate (single-policy logger)** | FAIL. SNDR 0.2453 vs 0.2706 and 0.0466 vs 0.0611; all eight estimator cells have the right sign and all underestimate. |
 | **FourRooms OPE** | WEAK. SNDR rank correlation 0.60–0.80; DR explosion at (final, always_left). Cross-fitted Q-hat, seeded splits. |
-| **F1 calibration (fine-print)** | Simultaneous 95% upper miscoverage 0.1016 at α=0.10 (limit 0.12), 2,000 reps × 4 scenarios. |
 | **Hyperband slice-3** | Both Hyperband and unpruned select 2 workers; identical wall clock; no pruning advantage claimed. |
 | **Systems gate** | Ranks 0.771 / 0.771 / 1.000 (diagnostic only, single timing per config). |
 
@@ -51,7 +62,7 @@ replay-predicted ranks replicate on held-out data.**
 - **Throughput floor** (200k t/s) fails on the maintainer's 9W i7-1250U under
   load; CI does not run it; floor kept as a real regression guard.
 
-## Quick Start
+## Quick start
 
 ```bash
 python -m venv .venv
@@ -62,28 +73,21 @@ pip install -e .[test,hpo,minari,ope,sim]   # full experiment stack
 python -m pytest tests/ -q                    # core suite (~2 min)
 python scripts/run_slice3_study.py            # real-eval study (~5 min)
 python scripts/run_fourrooms_gates.py         # policy-rank gates (~8 min)
+python scripts/run_rank_robustness.py         # re-analysis on lineage
 ```
-
-**Pins:** `optuna==5.0.0` (fallback 4.9.0, never mix), `scope-rl==0.2.1`,
-`minari>=0.5,<0.6`. Mathlib-free. Spec: V4 P2 final.
 
 ## Architecture
 
-- `src/woulda_coulda/lineage.py` — SQLite store (runs/metrics/datasets, per-run
-  source/runtime provenance, WAL, single-writer, idempotent reruns). DB:
-  `~/.feasibility/woulda-coulda/`.
-- `src/woulda_coulda/replay.py` — synthetic multiprocess replay (spawn
-  workers, VmHWM peak-RSS, join-before-drain failure gate).
-- `src/woulda_coulda/minari_replay.py` — Minari sharded replay (episode
-  subsets, timing, HDF5-safe fork/spawn).
-- `src/woulda_coulda/minari_ope.py` — FourRooms OPE (uniform pscore,
-  cross-fitted Ridge Q-hat by default, exact-weight padding).
-- `src/woulda_coulda/policy_bank.py` — 9 state-dependent FourRooms policies
-  with exact `pi(a|s)` from the 7×7 view.
-- `src/woulda_coulda/prospective.py` — seeded whole-episode dev/select/final
-  split, rank-correlation gates, tie diagnostics, risk-return table.
+| Component | Purpose |
+|---|---|
+| `src/woulda_coulda/lineage.py` | SQLite store (runs/metrics/datasets, per-run provenance, WAL, single-writer, idempotent reruns). DB: `~/.feasibility/woulda-coulda/` |
+| `src/woulda_coulda/replay.py` | Synthetic multiprocess replay (spawn workers, VmHWM peak-RSS, join-before-drain failure gate) |
+| `src/woulda_coulda/minari_replay.py` | Minari sharded replay (episode subsets, timing, HDF5-safe fork/spawn) |
+| `src/woulda_coulda/minari_ope.py` | FourRooms OPE (uniform pscore, cross-fitted Ridge Q-hat, exact-weight padding) |
+| `src/woulda_coulda/policy_bank.py` | 9 state-dependent FourRooms policies with exact `pi(a\|s)` from the 7×7 view |
+| `src/woulda_coulda/prospective.py` | Seeded whole-episode dev/select/final split, rank-correlation gates, tie diagnostics |
 
-## Results Index
+## Results index
 
 | Report | Summary |
 |---|---|
@@ -105,11 +109,10 @@ python scripts/run_fourrooms_gates.py         # policy-rank gates (~8 min)
 | `ope-report.md` | Risk-return (DR/SNDR ~177 vs PDIS ~130) |
 | `license-check.md` | Umaze card: no license field → CC-BY-4.0 + cite Fu et al. 2020 |
 
-## Design Documents
+## Design documents
 
 - `docs/W2-POLICY-BANK.md` — as-run bank/oracle design, identified generating
   environment, overlap cliff, pairwise data-path decision, gate results (§5g–§5i)
-- `tests/` — correctness, data/provenance, OPE, failure-gate checks
 
 ## Platform
 
@@ -118,3 +121,20 @@ python scripts/run_fourrooms_gates.py         # policy-rank gates (~8 min)
 otherwise. Mathlib-free.
 
 **Spec:** V4 P2 final (research repo). `requirements.lock` freezes 80 packages.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
+
+## Citation
+
+If you use this work, please cite:
+
+> Attri, K. (2026). *woulda-coulda: replay reliability and off-policy
+> evaluation harness with prospective gates.* GitHub:
+> https://github.com/Archerkattri/woulda-coulda
+
+## Contact
+
+Maintainer: Krishi Attri — krishiattriwork@gmail.com
+GitHub: [@Archerkattri](https://github.com/Archerkattri)
