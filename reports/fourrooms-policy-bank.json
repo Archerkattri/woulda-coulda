@@ -1,7 +1,7 @@
 {
  "dataset": "D4RL/minigrid/fourrooms-random-v0",
  "split_sha256": "e874967ffa92b2631082d4c4ac012c1d6dcd46e09a0ee215aae4beb086d59ee2",
- "oracle": "C:\\Users\\krishi\\Documents\\research\\woulda-coulda\\reports\\fourrooms-oracle.json",
+ "oracle": "reports/fourrooms-oracle.json",
  "rows": [
   {
    "policy": "uniform",

@@ -4,5 +4,5 @@
  "episodes": 10174,
  "steps": 1000070,
  "generation_seed": 42,
- "fixture": "C:\\Users\\krishi\\Documents\\research\\woulda-coulda\\reports\\fourrooms-replay-fixture.npz"
+ "fixture": "reports/fourrooms-replay-fixture.npz"
 }
