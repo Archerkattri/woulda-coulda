@@ -3,3 +3,15 @@ __pycache__/
 .pytest_cache/
 *.egg-info/
 .venv/
+# Sensitive / local-only
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.secret
+*.credentials
+secrets/
