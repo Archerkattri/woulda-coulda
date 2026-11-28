@@ -9,6 +9,13 @@ from woulda_coulda.hyperband_baseline import (
 from woulda_coulda.lineage import connect, init_db
 
 
+def test_full_baseline_matches_recorded_result():
+    out = run_baseline(n_trials=120)
+    assert out["n_pruned"] == 100
+    assert out["best_value"] == -0.02218029761476789
+    assert out["best_params"] == {"lr": 0.001274598410389306, "depth": 5}
+
+
 def test_baseline_end_to_end_with_lineage(tmp_path):
     con = connect(tmp_path / "lin.db")
     init_db(con)

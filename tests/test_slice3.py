@@ -39,6 +39,8 @@ def test_real_study_tiny_with_lineage(tmp_path):
     assert out["optuna_version"] == optuna.__version__
     assert out["best_value"] is not None and out["best_value"] > 0
     assert out["best_params"]["n_workers"] in WORKER_CHOICES
+    assert out["n_trials_recorded"] == 3
+    assert out["n_complete"] + out["n_pruned"] == 3
     n_runs = con.execute("SELECT COUNT(*) FROM runs").fetchone()[0]
     assert n_runs == 3
     row = con.execute(

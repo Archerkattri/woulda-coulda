@@ -103,6 +103,10 @@ def run_real_study(n_trials: int, lineage_con=None, pruner=None) -> dict:
     t0 = time.time()
     study.optimize(objective, n_trials=n_trials)
     study_wall = time.time() - t0
+    n_trials_recorded = len(study.trials)
+    n_complete = sum(
+        1 for t in study.trials if t.state == optuna.trial.TrialState.COMPLETE
+    )
     n_pruned = sum(
         1 for t in study.trials if t.state == optuna.trial.TrialState.PRUNED
     )
@@ -131,6 +135,8 @@ def run_real_study(n_trials: int, lineage_con=None, pruner=None) -> dict:
         "optuna_version": optuna.__version__,
         "pruner": pruner_name,
         "n_trials": n_trials,
+        "n_trials_recorded": n_trials_recorded,
+        "n_complete": n_complete,
         "n_pruned": n_pruned,
         "best_value": best.value,
         "best_params": best.params,
