@@ -57,6 +57,8 @@ gate reads WEAK), no HPO/OPE method novelty. Gates measure; claims follow.
   difference: is the gate's shortfall bias or variance?
 - `scripts/w2_weighting_bounds.py` - can reweighting the declared logs rescue
   it? Exact lambda range for each pair, against the natural weightings
+- `scripts/run_w2_mixture_gate.py` - the preregistered gate on the mixture
+  logger: data-path check against the pilot, then SNDR under the ratified rule
 - `scripts/w2_mixture_logging_pilot.py` - the approved logging change: a
   per-pair behaviour mixture, swept over a declared alpha grid, weights and ESS
   only (no value estimate)
@@ -135,11 +137,16 @@ gate reads WEAK), no HPO/OPE method novelty. Gates measure; claims follow.
   weights (the textbook stratified fix) leave the first pair 0.078 below the
   interval, and the pair tolerates at most 11% of its estimate on the fallback
   log against the 39% ESS assigns, so reweighting these logs cannot rescue it
-- `fourrooms-mixture-logging-pilot.md` — the logging change, piloted: a
+- `fourrooms-mixture-logging-pilot.md` - the logging change, piloted: a
   per-pair behaviour mixture clears ESS / n >= 0.10 at alpha 0.7 (worst grid
   cell 0.220; confirmation seeds 0.316-0.573), but the pass is non-monotone in
   alpha and the failed design passed the same check, so this licenses a
   preregistered gate run, not a gate result
+- `fourrooms-mixture-gate.md` - the preregistered gate on the mixture: data
+  path satisfied (ESS / n 0.220-0.557, exact match to the pilot), but SNDR
+  misses both oracle intervals (0.1752 vs 0.2706 and 0.1579 vs 0.0611), so the
+  gate fails under the ratified rule and the W2 gate sequence closes as a
+  negative result
 - `license-check.md` — umaze card has no license field (verified) → CC-BY-4.0 + cite Fu et al. 2020
 
 ## Run

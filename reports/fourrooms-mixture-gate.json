@@ -1,0 +1,182 @@
+{
+ "protocol": {
+  "status": "preregistered gate run; acceptance rule ratified 28 November 2026",
+  "logger": "mu = alpha*pi_A + (1-alpha)*pi_B per declared pair",
+  "alpha": 0.7,
+  "alpha_selection": "section 5h grid rule, fixed before generation",
+  "episodes_per_log": 5000,
+  "base_seed": 21000000,
+  "pairs": [
+   [
+    "goal_seek",
+    "wall_follow_left"
+   ],
+   [
+    "perturbed_goal_seek",
+    "wall_follow_right"
+   ]
+  ],
+  "gate_estimator": "sndr",
+  "acceptance": "sign matches the oracle and the estimate lies inside the oracle's simultaneous 95% interval; both pairs required",
+  "qhat": "Ridge reward-to-go, 2-fold cross-fitted by trajectory",
+  "data_path": "ESS / n >= 0.10 and exact match to the pilot cells"
+ },
+ "dataset_sha256": "e21b352fa0c1b7e6ca7d4cc39f07ab70f266561a8b43f85b19bdfa55d8d2b16c",
+ "data_path": [
+  {
+   "pair": "goal_seek/wall_follow_left",
+   "target": "goal_seek",
+   "ess_fraction": 0.30855035918858814,
+   "pilot_ess_fraction": 0.30855035918858814,
+   "max_weight": 24.07889619317701
+  },
+  {
+   "pair": "goal_seek/wall_follow_left",
+   "target": "wall_follow_left",
+   "ess_fraction": 0.5573306068032029,
+   "pilot_ess_fraction": 0.5573306068032029,
+   "max_weight": 10.734034349388699
+  },
+  {
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "target": "perturbed_goal_seek",
+   "ess_fraction": 0.22022605933960376,
+   "pilot_ess_fraction": 0.22022605933960376,
+   "max_weight": 83.00910198230497
+  },
+  {
+   "pair": "perturbed_goal_seek/wall_follow_right",
+   "target": "wall_follow_right",
+   "ess_fraction": 0.4467216449193441,
+   "pilot_ess_fraction": 0.4467216449193441,
+   "max_weight": 35.167740900196335
+  }
+ ],
+ "results": [
+  {
+   "pair": [
+    "goal_seek",
+    "wall_follow_left"
+   ],
+   "episodes": 5000,
+   "values": {
+    "goal_seek": {
+     "dm": 0.1293421483510346,
+     "pdis": 0.31555058829609134,
+     "dr": 0.3194884662630061,
+     "sndr": 0.3208229532864381
+    },
+    "wall_follow_left": {
+     "dm": 0.1086816575541281,
+     "pdis": 0.01850851086896148,
+     "dr": 0.1900977329811994,
+     "sndr": 0.14560331861354356
+    }
+   },
+   "oracle": {
+    "diff": 0.2705644,
+    "lo": 0.2532576697956248,
+    "hi": 0.28787113020437516,
+    "se": 0.005770224483384136
+   },
+   "differences": {
+    "dm": 0.020660490796906503,
+    "pdis": 0.29704207742712985,
+    "dr": 0.1293907332818067,
+    "sndr": 0.17521963467289456
+   },
+   "gate": {
+    "dm": {
+     "difference": 0.020660490796906503,
+     "sign_matches": true,
+     "inside_oracle_interval": false,
+     "passes": false
+    },
+    "pdis": {
+     "difference": 0.29704207742712985,
+     "sign_matches": true,
+     "inside_oracle_interval": false,
+     "passes": false
+    },
+    "dr": {
+     "difference": 0.1293907332818067,
+     "sign_matches": true,
+     "inside_oracle_interval": false,
+     "passes": false
+    },
+    "sndr": {
+     "difference": 0.17521963467289456,
+     "sign_matches": true,
+     "inside_oracle_interval": false,
+     "passes": false
+    }
+   }
+  },
+  {
+   "pair": [
+    "perturbed_goal_seek",
+    "wall_follow_right"
+   ],
+   "episodes": 5000,
+   "values": {
+    "perturbed_goal_seek": {
+     "dm": 0.13253141397552845,
+     "pdis": 0.07208250117671676,
+     "dr": 0.21306807477124065,
+     "sndr": 0.21490258610724308
+    },
+    "wall_follow_right": {
+     "dm": 0.11546844533055314,
+     "pdis": 0.020925121382593403,
+     "dr": 0.06985426687180954,
+     "sndr": 0.056986133922735965
+    }
+   },
+   "oracle": {
+    "diff": 0.061063799999999994,
+    "lo": 0.050688951895687756,
+    "hi": 0.07143864810431223,
+    "se": 0.0034590706526273747
+   },
+   "differences": {
+    "dm": 0.017062968644975307,
+    "pdis": 0.05115737979412335,
+    "dr": 0.1432138078994311,
+    "sndr": 0.15791645218450712
+   },
+   "gate": {
+    "dm": {
+     "difference": 0.017062968644975307,
+     "sign_matches": true,
+     "inside_oracle_interval": false,
+     "passes": false
+    },
+    "pdis": {
+     "difference": 0.05115737979412335,
+     "sign_matches": true,
+     "inside_oracle_interval": true,
+     "passes": true
+    },
+    "dr": {
+     "difference": 0.1432138078994311,
+     "sign_matches": true,
+     "inside_oracle_interval": false,
+     "passes": false
+    },
+    "sndr": {
+     "difference": 0.15791645218450712,
+     "sign_matches": true,
+     "inside_oracle_interval": false,
+     "passes": false
+    }
+   }
+  }
+ ],
+ "gate_passes": {
+  "dm": false,
+  "pdis": false,
+  "dr": false,
+  "sndr": false
+ },
+ "gate_pass": false
+}

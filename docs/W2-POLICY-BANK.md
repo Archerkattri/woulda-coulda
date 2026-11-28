@@ -730,3 +730,56 @@ Next, in order:
    search is permitted.
 3. Ratify whichever acceptance statistic is used, before any further gate run.
 
+
+## 5i. The mixture gate, run: the data path was fixed, the estimate was not - 28 November 2026
+
+The preregistered run happened once, on the committed design fixed in section
+5i above (this section describes a run whose protocol was fixed before
+generation). Result: **FAIL** under the ratified rule.
+
+### Outcome
+
+| pair | SNDR estimate | oracle | oracle 95% | sign | inside | passes |
+|---|---:|---:|---|---|---|---|
+| `goal_seek`/`wall_follow_left` | 0.1752 | 0.2706 | [0.2533, 0.2879] | yes | no | no |
+| `perturbed_goal_seek`/`wall_follow_right` | 0.1579 | 0.0611 | [0.0507, 0.0714] | yes | no | no |
+
+The gate **failed**, under the predeclared estimator SNDR, with both pairs
+having the correct sign and both falling outside the oracle's simultaneous
+95% interval. DM, PDIS and DR fail as diagnostics as well (all eight cells
+have the right sign and all lie outside the interval); DM misses most (first
+pair 0.0207, second 0.0171).
+
+### The data path was satisfied, exactly
+
+The run checked the data path before any estimate and accepted it: ESS / n
+was at or above 0.10 for all four cells, and every cell's ESS reproduced the
+pilot's recorded value to 1e-9 at the same alpha and seed. The estimate was
+therefore made on the same trajectories the pilot measured, under the mixture
+at alpha 0.7.
+
+### Reading
+
+The support-covering logger did not rescue the gate. It supplied the
+goal-reaching trajectory mass that the fallback-only log lacked, but the
+result misses by a different amount: first pair 0.1752, second pair 0.1579,
+both outside the interval. All four estimators fail; the second pair's PDIS
+happened to be inside, but PDIS is a diagnostic and cannot carry the gate.
+
+The conclusion is narrower than before: the support-covering logger is not the
+whole problem. The data path is now sound (ESS satisfied, exact reproduction
+of the pilot cells, step-level ratios bounded by `max(1/alpha,
+1/(1-alpha))`), and the estimate still misses. What remains missing is the
+value model: SNDR's Q-hat baseline or the estimator itself does not recover
+the oracle difference under the mixture, and no change of the logging support
+or of the estimator fixes it within this design.
+
+### Status
+
+The gate is a **failure under the ratified rule**, and the run is final: the
+protocol was fixed before generation and the acceptance statistic was ratified
+before the run. It is reported as a failure, not as provisional, and it closes
+the W2 gate sequence. What remains blocked is licensing and release scope,
+not the gate.
+
+
