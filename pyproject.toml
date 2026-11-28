@@ -7,6 +7,7 @@ name = "woulda-coulda"
 version = "0.1.0"
 description = "CPU-only replay + off-policy evaluation + Hyperband harness"
 readme = "README.md"
+license = {text = "MIT"}
 requires-python = ">=3.12"
 # Only the replay/lineage core is a hard dependency; the experiment extras
 # (Minari, Optuna, SCOPE-RL) are opt-in so a clean install stays light.
