@@ -60,6 +60,8 @@ gate reads WEAK), no HPO/OPE method novelty. Gates measure; claims follow.
 - `scripts/w2_mixture_logging_pilot.py` - the approved logging change: a
   per-pair behaviour mixture, swept over a declared alpha grid, weights and ESS
   only (no value estimate)
+- `scripts/run_w2_mixture_gate.py` - the preregistered gate on that logger:
+  data-path check against the pilot, then SNDR under the ratified rule
 - `docs/W2-POLICY-BANK.md` — as-run bank/oracle design, the identified
   generating environment, the overlap cliff, and the pairwise data-path decision
 - `tests/` — correctness, data/provenance, OPE and failure-gate checks
