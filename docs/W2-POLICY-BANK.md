@@ -671,6 +671,58 @@ about the estimator's own sampling error, since the rule compares a point
 estimate to an oracle interval; nothing about other alphas, seeds, horizons or
 loggers.
 
+## 5k. Preregistered value-model experiment: the Q-hat had no clock - 30 November 2026
+
+The gate failed under the ratified rule and that verdict stands (section 5j).
+The gate's own reading points at one remaining component: the value model. This
+section preregisters a **new experiment** that changes exactly that component.
+It is not a re-run of the gate, and no outcome here revises section 5j.
+
+**Motivation, from measurements already in this document.** Section 1 records
+that the 7x7x3 view alone is not Markov, that only 315 transitions per million
+carry a reward, and that each reward is `1 - 0.9 * t / 100` at the goal. The
+value of a state therefore depends strongly on the step index: the same view at
+step 5 and at step 95 are worth different amounts because the goal reward decays
+with arrival time. The gate's Q-hat regresses reward-to-go on
+`(view, direction, action one-hot)` and contains no step index, so it cannot
+represent that time profile. This is a hypothesis about the measured bias, not a
+conclusion.
+
+**Design, fixed before generation.**
+
+- logs: identical to the gate. Same generator, per-pair behaviour mixture at
+  `alpha = 0.7`, 5,000 episodes, base seed 21000000. The data-path check must
+  reproduce the pilot cells to 1e-9, or the script stops before estimating.
+- folds and seeds: unchanged. 2-fold cross-fitting by trajectory, Q-hat seed
+  `BASE_SEED + 17`.
+- the only changed factor: the Q-hat feature map adds `t / (T-1)` and
+  `1 - t / (T-1)`.
+- estimators: unchanged. DM, PDIS and DR are diagnostics; SNDR is the estimator
+  the ratified rule names.
+- reading: the ratified containment rule is applied descriptively to each pair,
+  and both outcomes are reported.
+- one run. No seed search, no alpha change, no horizon change, no new data.
+
+**Predeclared expectations.** The first pair's SNDR difference (0.1752 against
+an oracle of 0.2706) should move upward if the missing clock is part of the
+mechanism; whether it reaches the interval is the open question. The second
+pair's true difference is small (0.0611) and its estimate was low by a similar
+margin, so it is the harder case. If neither pair moves toward its oracle, the
+step index is not the explanation and the negative result stands for a different
+reason.
+
+**Predeclared reading.**
+
+- both pairs inside their intervals: the value model, not the logging design,
+  was the binding constraint. Reported as a positive result of a new
+  experiment. Section 5j remains the gate verdict.
+- first pair inside, second outside: partial mechanism, recorded as such.
+- neither inside: the clock is not the explanation; the negative result is
+  strengthened, not reversed.
+
+The experiment is `scripts/run_w2_value_model_experiment.py`, writing
+`reports/fourrooms-value-model-time-features.md` and `.json`.
+
 ## 6. What is blocked
 
 Nothing in the W2 gate sequence is blocked. On 28 November the owner settled
