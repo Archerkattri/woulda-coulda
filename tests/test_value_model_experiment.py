@@ -65,3 +65,21 @@ def test_cross_fitted_qhat_is_shape_correct_and_zero_on_padding():
     assert qhat.shape == (rows, N_ACTIONS)
     assert np.all(qhat[asm["is_pad"]] == 0.0)
     assert np.isfinite(qhat).all()
+
+
+def test_committed_report_is_the_rendered_json():
+    import json
+
+    summary = json.loads(exp.REPORT_JSON.read_text(encoding="utf-8"))
+    assert summary["status"] == "new experiment, not a gate re-run"
+    assert summary["protocol"]["estimator_for_reading"] == "sndr"
+    assert summary["dataset_sha256"] == (
+        "e21b352fa0c1b7e6ca7d4cc39f07ab70f266561a8b43f85b19bdfa55d8d2b16c")
+    assert exp.REPORT_MD.read_text(encoding="utf-8") == exp.render(summary) + "\n"
+
+
+def test_report_does_not_reopen_the_gate():
+    text = exp.REPORT_MD.read_text(encoding="utf-8")
+    assert "new experiment, not a gate re-run" in text
+    assert "gate verdict is unchanged" in text
+    assert "passes_gate" not in text

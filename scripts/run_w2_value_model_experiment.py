@@ -156,7 +156,18 @@ def compute() -> dict:
     }
 
 
+def _gate_sndr() -> dict:
+    """SNDR differences from the closed gate run, keyed by pair."""
+    path = ROOT / "reports" / "fourrooms-mixture-gate.json"
+    if not path.exists():
+        return {}
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    return {tuple(c["pair"]): c["differences"]["sndr"]
+            for c in payload["results"]}
+
+
 def render(summary: dict) -> str:
+    gate = _gate_sndr()
     lines = [
         "# W2 value-model experiment: step-index features",
         "",
@@ -176,26 +187,66 @@ def render(summary: dict) -> str:
             f"- {row['pair']} / {row['target']}: ESS/n {row['ess_fraction']:.3f} "
             f"(pilot {row['pilot_ess_fraction']:.3f}, threshold 0.10 met)")
     lines += ["", "## Results", "",
-              "| pair | est | difference | oracle | 95% interval | sign | inside |",
-              "|---|---|---:|---:|---|---|---|"]
+              "| pair | est | difference | gate SNDR | oracle | 95% interval "
+              "| sign | inside |",
+              "|---|---|---:|---:|---:|---|---|---|"]
     for cell in summary["cells"]:
         a, b = cell["pair"]
         o = cell["oracle"]
+        prior = gate.get((a, b))
         for est in ("dm", "pdis", "dr", "sndr"):
             r = cell["reading"][est]
+            gate_cell = f"{prior:.4f}" if (est == "sndr" and prior is not None) else "—"
             lines.append(
                 f"| `{a}`/`{b}` | {est.upper()} "
-                f"| {cell['differences'][est]:.4f} | {o['diff']:.4f} "
+                f"| {cell['differences'][est]:.4f} | {gate_cell} | {o['diff']:.4f} "
                 f"| [{o['lo']:.4f}, {o['hi']:.4f}] "
                 f"| {'yes' if r['sign_matches'] else 'no'} "
                 f"| {'yes' if r['inside_oracle_interval'] else 'no'} |")
+
+    sndr = [(cell["pair"], cell["differences"]["sndr"],
+             cell["reading"]["sndr"]["inside_oracle_interval"])
+            for cell in summary["cells"]]
+    n_inside = sum(1 for *_, inside in sndr if inside)
+    lines += ["", "## Reading", ""]
+    if n_inside == 2:
+        lines.append(
+            "Both SNDR differences landed inside their oracle intervals. Under "
+            "the predeclared reading this says the value model was the binding "
+            "constraint, not the logging design. It is a positive result of a "
+            "new experiment; section 5j remains the gate verdict.")
+    elif n_inside == 0:
+        lines.append(
+            "Neither SNDR difference landed inside its oracle interval. The "
+            "predeclared reading is that the missing step index is not the "
+            "explanation, so the negative result is strengthened rather than "
+            "reversed.")
+        if gate:
+            shifts = []
+            for a, b in (tuple(cell["pair"]) for cell in summary["cells"]):
+                prior = gate.get((a, b))
+                if prior is None:
+                    continue
+                now = next(c["differences"]["sndr"] for c in summary["cells"]
+                           if tuple(c["pair"]) == (a, b))
+                shifts.append(f"`{a}`/`{b}` moved {now - prior:+.4f}")
+            if shifts:
+                lines.append("Against the gate run, " + "; ".join(shifts) + ".")
+        lines.append(
+            "The second pair's PDIS difference happens to land inside its "
+            "interval, but PDIS is a diagnostic under the ratified rule and "
+            "cannot carry the reading.")
+    else:
+        lines.append(
+            "Exactly one SNDR difference landed inside its oracle interval. "
+            "Under the predeclared reading this is a partial mechanism: the "
+            "clock explains part of the miss, not all of it.")
+
     lines += [
         "",
-        "## Reading",
-        "",
         "SNDR is the estimator the ratified rule names, so the verdict line is "
-        "the SNDR row of each pair. Compare with the gate run: 0.1752 and "
-        "0.1579 against oracles 0.2706 and 0.0611.",
+        "the SNDR row of each pair. The gate run measured 0.1752 and 0.1579 "
+        "against oracles 0.2706 and 0.0611.",
         "",
     ]
     return "\n".join(lines)

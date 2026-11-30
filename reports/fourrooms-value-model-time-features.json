@@ -1,0 +1,147 @@
+{
+  "cells": [
+    {
+      "differences": {
+        "dm": 0.019346899652378485,
+        "dr": 0.15119406363919563,
+        "pdis": 0.29704207742712985,
+        "sndr": 0.18096984963425797
+      },
+      "episodes": 5000,
+      "oracle": {
+        "diff": 0.2705644,
+        "hi": 0.28787113020437516,
+        "lo": 0.2532576697956248,
+        "se": 0.005770224483384136
+      },
+      "pair": [
+        "goal_seek",
+        "wall_follow_left"
+      ],
+      "reading": {
+        "dm": {
+          "inside_oracle_interval": false,
+          "sign_matches": true
+        },
+        "dr": {
+          "inside_oracle_interval": false,
+          "sign_matches": true
+        },
+        "pdis": {
+          "inside_oracle_interval": false,
+          "sign_matches": true
+        },
+        "sndr": {
+          "inside_oracle_interval": false,
+          "sign_matches": true
+        }
+      },
+      "values": {
+        "goal_seek": {
+          "dm": 0.17248145995236464,
+          "dr": 0.3193064123897513,
+          "pdis": 0.31555058829609134,
+          "sndr": 0.3205009249980171
+        },
+        "wall_follow_left": {
+          "dm": 0.15313456029998615,
+          "dr": 0.1681123487505557,
+          "pdis": 0.01850851086896148,
+          "sndr": 0.1395310753637591
+        }
+      }
+    },
+    {
+      "differences": {
+        "dm": 0.015486286259028703,
+        "dr": 0.12596214691238644,
+        "pdis": 0.05115737979412335,
+        "sndr": 0.14879118006652534
+      },
+      "episodes": 5000,
+      "oracle": {
+        "diff": 0.061063799999999994,
+        "hi": 0.07143864810431223,
+        "lo": 0.050688951895687756,
+        "se": 0.0034590706526273747
+      },
+      "pair": [
+        "perturbed_goal_seek",
+        "wall_follow_right"
+      ],
+      "reading": {
+        "dm": {
+          "inside_oracle_interval": false,
+          "sign_matches": true
+        },
+        "dr": {
+          "inside_oracle_interval": false,
+          "sign_matches": true
+        },
+        "pdis": {
+          "inside_oracle_interval": true,
+          "sign_matches": true
+        },
+        "sndr": {
+          "inside_oracle_interval": false,
+          "sign_matches": true
+        }
+      },
+      "values": {
+        "perturbed_goal_seek": {
+          "dm": 0.18592505854419775,
+          "dr": 0.2054458850519518,
+          "pdis": 0.07208250117671676,
+          "sndr": 0.2072256371729573
+        },
+        "wall_follow_right": {
+          "dm": 0.17043877228516904,
+          "dr": 0.07948373813956534,
+          "pdis": 0.020925121382593403,
+          "sndr": 0.05843445710643197
+        }
+      }
+    }
+  ],
+  "dataset_sha256": "e21b352fa0c1b7e6ca7d4cc39f07ab70f266561a8b43f85b19bdfa55d8d2b16c",
+  "experiment": "w2 value model: step-index features",
+  "gate_verdict_unchanged": "FAIL under the ratified rule (28 November)",
+  "protocol": {
+    "changed_factor": "Q-hat feature map only",
+    "data_path": [
+      {
+        "ess_fraction": 0.30855035918858814,
+        "max_weight": 24.07889619317701,
+        "pair": "goal_seek/wall_follow_left",
+        "pilot_ess_fraction": 0.30855035918858814,
+        "target": "goal_seek"
+      },
+      {
+        "ess_fraction": 0.5573306068032029,
+        "max_weight": 10.734034349388699,
+        "pair": "goal_seek/wall_follow_left",
+        "pilot_ess_fraction": 0.5573306068032029,
+        "target": "wall_follow_left"
+      },
+      {
+        "ess_fraction": 0.22022605933960376,
+        "max_weight": 83.00910198230497,
+        "pair": "perturbed_goal_seek/wall_follow_right",
+        "pilot_ess_fraction": 0.22022605933960376,
+        "target": "perturbed_goal_seek"
+      },
+      {
+        "ess_fraction": 0.4467216449193441,
+        "max_weight": 35.167740900196335,
+        "pair": "perturbed_goal_seek/wall_follow_right",
+        "pilot_ess_fraction": 0.4467216449193441,
+        "target": "wall_follow_right"
+      }
+    ],
+    "estimator_for_reading": "sndr",
+    "folds": 2,
+    "logs": "per-pair behaviour mixture, alpha 0.7, 5000 episodes, base seed 21000000",
+    "qhat": "Ridge reward-to-go + step index, 2-fold cross-fitted"
+  },
+  "status": "new experiment, not a gate re-run"
+}

@@ -43,9 +43,10 @@ For the experiment stack, install `.[test,hpo,minari,ope,sim]` instead. Some Min
 | [FourRooms rank check](reports/fourrooms-ope.md) | **Weak.** The earlier four-policy smoke study reports self-normalized doubly robust rank correlations of 0.60, 0.80, and 0.80 across its three splits. These values are not results for the later nine-policy W2 bank. |
 | [FourRooms mixture-logger comparison](reports/fourrooms-mixture-gate.md) | **Failed the acceptance rule.** Both estimated gaps had the right sign but missed their simulator-oracle intervals, despite passing the logging checks. |
 | [FourRooms single-policy logger](reports/fourrooms-pairwise-gate.md) | **Failed the gate.** The reported estimators got both signs right but underestimated the gaps. |
+| [Value model with the step index](reports/fourrooms-value-model-time-features.md) | **Did not change the verdict.** Adding the step index moved both SNDR gaps by about a tenth of their size; both stayed outside their oracle intervals. |
 | [Hyperband vs. unpruned search](reports/slice3-delta.md) | Both selected two workers. The study did not establish a pruning advantage. |
 
-The FourRooms pairwise verdict covers **two comparisons**, not the entire nine-policy bank. At horizon 100, uniform logging gave several policies an effective sample size near one; see the [overlap study](reports/fourrooms-overlap-horizon.md). The toolkit diagnoses these failures; it does not establish that replay predicts fresh performance or introduce a new OPE method.
+The FourRooms pairwise verdict covers **two comparisons**, not the entire nine-policy bank. At horizon 100, uniform logging gave several policies an effective sample size near one; see the [overlap study](reports/fourrooms-overlap-horizon.md). The value-model experiment was preregistered before it ran and ruled out the missing time feature as the explanation; it did not reopen the gate. The toolkit diagnoses these failures; it does not establish that replay predicts fresh performance or introduce a new OPE method.
 
 ## Verification and reproducibility
 

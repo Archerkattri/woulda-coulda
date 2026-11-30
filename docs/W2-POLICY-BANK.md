@@ -774,6 +774,36 @@ reason.
 The experiment is `scripts/run_w2_value_model_experiment.py`, writing
 `reports/fourrooms-value-model-time-features.md` and `.json`.
 
+### Result: the clock is not the explanation - 30 November 2026
+
+The run happened once, after this section was committed and after the log
+regeneration reproduced the pilot digest
+(`e21b352f…d8d2b16c`), so the estimate is on the same 10,000 trajectories the
+gate used. Data path: ESS/n 0.309/0.557/0.220/0.447, all above 0.10 and equal
+to the pilot cells.
+
+| pair | SNDR with clock | SNDR at gate | oracle [95%] | inside |
+|---|---:|---:|---|---|
+| `goal_seek`/`wall_follow_left` | 0.1810 | 0.1752 | 0.2706 [0.2533, 0.2879] | no |
+| `perturbed_goal_seek`/`wall_follow_right` | 0.1488 | 0.1579 | 0.0611 [0.0507, 0.0714] | no |
+
+Both signs are still correct, and both estimates are still outside their
+intervals. The first pair moved +0.0058, which is 8% of its 0.0723 gap to the
+interval; the second moved -0.0091 toward its oracle, which is 12% of its
+0.0774 gap. The clock alone changes the estimate by a tenth of what is missing.
+Under the predeclared reading this is the **neither inside** branch: the missing
+step index is not the explanation, so the negative result is strengthened, not
+reversed. The second pair's PDIS difference (0.0512) happens to fall inside its
+interval, but PDIS is a diagnostic under the ratified rule and cannot carry the
+reading.
+
+What this does license is a narrower statement: the failure is not caused by a
+Q-hat that omits the reward's time profile. It is consistent with the value
+model being unable to represent the 315-reward-per-million signal at all under
+this state featurisation, and with the estimator variance; this experiment does
+not separate those two. The nine-policy bank is still not ranked here: two
+pairs, one estimator family, one seed.
+
 ## 6. What is blocked
 
 Nothing in the W2 gate sequence is blocked. On 28 November the owner settled
@@ -824,7 +854,12 @@ outside the oracle interval (section 5j,
 Next: nothing in the W2 gate sequence. It closed as a negative result on
 28 November under the ratified rule (section 5j). The licensing, release-scope
 and platform decisions that once gated publication were settled the same day
-(section 6). A further attempt would be a new value-model experiment — a
-different Q-hat or estimator — which needs its own preregistration rather than
-a re-run of this protocol; the declared seed and the no-seed-search rule stand.
+(section 6). The one further attempt that the protocol allowed, a preregistered
+value-model experiment adding the step index to the Q-hat, was registered in
+section 5k before generation and run once; it moved both estimates by about a
+tenth of their gaps and left both outside their intervals (section 5k, result).
+That closes the value-model explanation for this design. Any further attempt
+would be a new preregistered study with a different state representation or
+estimator, not a re-run of this protocol; the declared seed and the
+no-seed-search rule stand.
 
