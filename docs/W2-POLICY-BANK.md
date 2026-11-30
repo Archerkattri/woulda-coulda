@@ -393,13 +393,13 @@ What is now fixed:
    correlation in the uniform study (0.683). DM, PDIS and DR are reported as
    diagnostics and cannot carry the gate.
 
-Proposed acceptance statistic, pending the owner's confirmation: for every
-declared pair, the SNDR estimate of the value difference must (a) have the
-oracle's sign and (b) lie within the oracle's simultaneous 95% interval for
-that pair's true difference. The gate passes only if both pairs clear both
-conditions. The difference is the right target because estimator error partially
-cancels within a pair, and the oracle interval is already the joint one used
-elsewhere in the study.
+Proposed acceptance statistic, since ratified by the owner on 28 November (the
+ratified text is in section 5i): for every declared pair, the SNDR estimate of
+the value difference must (a) have the oracle's sign and (b) lie within the
+oracle's simultaneous 95% interval for that pair's true difference. The gate
+passes only if both pairs clear both conditions. The difference is the right
+target because estimator error partially cancels within a pair, and the oracle
+interval is already the joint one used elsewhere in the study.
 
 What this decision costs, stated plainly:
 
@@ -538,11 +538,12 @@ What the gate now says, and does not:
   nothing about the OPE interval's own coverage, nothing about other horizons
   or loggers.
 
-Status: the gate is a **failure under the proposed rule**, and the acceptance
-statistic was never ratified by the owner. The run is reported as "under the
-proposed rule", not as a settled verdict on the OPE stack. The next step is the
-logging change measured in section 5h, and then an owner decision on the
-acceptance statistic (section 7).
+Status: at the time of this run the gate was a **failure under the proposed
+rule**, and the acceptance statistic had not yet been ratified by the owner.
+The run is reported as "under the proposed rule", not as a settled verdict on
+the OPE stack. The logging change measured in section 5h was then approved and
+run; the owner ratified the acceptance rule on 28 November, and the mixture gate
+under it also failed (section 5j), so this is no longer an unratified result.
 
 ## 5h. Mixture-logging pilot: a per-pair behaviour mixture clears the data-path check (25 November 2026, recorded 28 November)
 
@@ -672,16 +673,20 @@ loggers.
 
 ## 6. What is blocked
 
-- Environment and dataset licensing terms, and whether the bank study is in
-  release scope (owner). The code and the validation run locally either way;
-  these decisions gate publication, not execution.
-- Logger semantics for the existing uniform dataset (data owner): the
-  `pscore = 1/7` assumption is inherited from the documented random behaviour
-  and is not independently verified from the data. The pairwise logs decided in
-  section 5e are generated in-repo with exact probabilities and do not depend on
-  it.
-- Platform promise: the simulator must run on a supported OS. It is pinned to
-  `minigrid==2.3.1`, which is installed and exercised here on Windows.
+Nothing in the W2 gate sequence is blocked. On 28 November the owner settled
+licensing (MIT for the code; the umaze dataset keeps its CC-BY-4.0 card),
+release scope (engineering contribution with a documented negative result) and
+the platform promise (Linux CI-tested, Windows maintainer-tested, macOS
+best-effort).
+
+Two standing limits remain, and neither is a pending decision:
+
+- Logger semantics for the existing uniform dataset: the `pscore = 1/7`
+  assumption is inherited from the documented random behaviour and is not
+  independently verified from the data. The pairwise and mixture logs are
+  generated in-repo with exact probabilities and do not depend on it.
+- The original raw artifacts are unrecoverable, so historical timing results
+  cannot be reconstructed from the SQLite snapshot.
 
 ## 7. What was done, and what is next
 
@@ -708,30 +713,20 @@ logger the owner approved, a per-pair behaviour mixture, which clears the ESS
 check at alpha 0.7 on the grid seed and on two confirmation seeds, with the
 caveats that the pass is non-monotone in alpha and that the failed design
 passed the same ESS check (section 5h,
-`reports/fourrooms-mixture-logging-pilot.md`).
+`reports/fourrooms-mixture-logging-pilot.md`); and ran the preregistered
+mixture gate once under the ratified rule, which failed with both pairs
+outside the oracle interval (section 5j,
+`reports/fourrooms-mixture-gate.md`).
 
-Next, in order:
-
-1. Owner decisions on licensing and release scope (section 6).
-2. Owner decision on the gate, now that it has failed under the proposed rule
-   (section 5g). All three cheap fixes have been measured and none works. More
-   episodes do not move the estimate between 500 and 5,000 per log; the
-   estimator's own sampling error is small (bootstrap SE 0.0037-0.0038 against
-   a miss of 0.025), so the shortfall is bias, not variance; and reweighting
-   the declared logs does not help either, because ESS-proportional weights,
-   the textbook stratified choice, still leave the first pair 0.078 below the
-   interval, and the pair tolerates at most 11% of its estimate on the fallback
-   log against the 39% ESS assigns (`reports/fourrooms-weighting-bounds.md`).
-   The support-covering logger is now measured (section 5h) and clears the
-   data-path check at alpha 0.7. The owner ratified the acceptance rule on
-   28 November and the mixture gate is preregistered in section 5i; it runs
-   once, and its result decides W2. Re-running the same protocol and hoping
-   for a different outcome is not an option: the seed is declared and no seed
-   search is permitted.
-3. Ratify whichever acceptance statistic is used, before any further gate run.
+Next: nothing in the W2 gate sequence. It closed as a negative result on
+28 November under the ratified rule (section 5j). The licensing, release-scope
+and platform decisions that once gated publication were settled the same day
+(section 6). A further attempt would be a new value-model experiment — a
+different Q-hat or estimator — which needs its own preregistration rather than
+a re-run of this protocol; the declared seed and the no-seed-search rule stand.
 
 
-## 5i. The mixture gate, run: the data path was fixed, the estimate was not - 28 November 2026
+## 5j. The mixture gate, run: the data path was fixed, the estimate was not - 28 November 2026
 
 The preregistered run happened once, on the committed design fixed in section
 5i above (this section describes a run whose protocol was fixed before
