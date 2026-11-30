@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,11 +7,15 @@ name = "woulda-coulda"
 version = "0.1.0"
 description = "CPU-only replay + off-policy evaluation + Hyperband harness"
 readme = "README.md"
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
 # Only the replay/lineage core is a hard dependency; the experiment extras
 # (Minari, Optuna, SCOPE-RL) are opt-in so a clean install stays light.
 dependencies = ["numpy>=2.0"]
+
+[project.urls]
+Repository = "https://github.com/Archerkattri/woulda-coulda"
 
 [project.optional-dependencies]
 hpo = ["optuna==5.0.0"]
