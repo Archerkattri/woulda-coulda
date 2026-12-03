@@ -31,3 +31,6 @@ where = ["src"]
 testpaths = ["tests"]
 pythonpath = ["src"]
 markers = ["slow: long-running performance floor"]
+# The floor test scores this machine's throughput and scaling, so it is opt-in:
+# a busy or hybrid CPU must not fail a correctness run. `pytest -m slow` overrides.
+addopts = "-m 'not slow'"

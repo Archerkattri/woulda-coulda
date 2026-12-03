@@ -11,7 +11,8 @@ unchanged, so the test scores two things on the same run:
   published number, but measured as the best of several attempts so transient
   load does not decide the verdict.
 
-Both are marked slow (multi-second, machine-sensitive).
+The floor test is marked slow (multi-second, machine-sensitive) and is opt-in:
+the default suite runs with `-m 'not slow'`, and `pytest -m slow` re-enables it.
 """
 
 import math
