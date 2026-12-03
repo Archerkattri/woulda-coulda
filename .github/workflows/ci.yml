@@ -32,6 +32,7 @@ jobs:
               init_db,
               record_run,
           )
+          from importlib.metadata import version
 
           con = sqlite3.connect(":memory:")
           init_db(con)
@@ -49,7 +50,7 @@ jobs:
           provenance = json.loads(row[0])["_run_provenance"]
           assert provenance["source_sha256"] != hashlib.sha256(b"").hexdigest()
           assert provenance["python"]
-          assert provenance["packages"]["woulda-coulda"] == "0.1.0"
+          assert provenance["packages"]["woulda-coulda"] == version("woulda-coulda")
           assert record_run(con, **args) == run_id
           finish_run(con, run_id, status="ok")
           ended, status = con.execute(
