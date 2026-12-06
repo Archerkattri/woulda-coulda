@@ -4,7 +4,9 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "woulda-coulda"
-version = "0.1.2"
+# The version lives in src/woulda_coulda/__init__.py; pyproject reads it so the
+# two can never disagree (tests/test_version.py guards the wiring).
+dynamic = ["version"]
 description = "CPU-only replay + off-policy evaluation + Hyperband harness"
 readme = "README.md"
 license = "MIT"
@@ -26,6 +28,9 @@ test = ["pytest>=9"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.dynamic]
+version = {attr = "woulda_coulda.__version__"}
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

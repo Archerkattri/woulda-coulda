@@ -5,17 +5,23 @@ lose an order of magnitude in absolute throughput while the harness itself is
 unchanged, so the test scores two things on the same run:
 
 * parallel scaling, 8 workers against 1 worker on this machine. This is the
-  machine-independent regression signal: a real harness regression (pickling,
-  spawn cost, queue contention) breaks the ratio on any hardware.
+  regression signal that does not depend on absolute machine speed: a real
+  harness regression (pickling, spawn cost, queue contention) collapses the
+  ratio towards 1.0 on any hardware. The bar is 2x, not linear speedup,
+  because a 2-performance-core laptop or a shared machine cannot deliver more
+  and the harness was never the bottleneck there.
 * the absolute floor of 200,000 transitions/s, kept because it is the
   published number, but measured as the best of several attempts so transient
   load does not decide the verdict.
 
 The floor test is marked slow (multi-second, machine-sensitive) and is opt-in:
 the default suite runs with `-m 'not slow'`, and `pytest -m slow` re-enables it.
+It skips rather than fails on machines with fewer than four logical CPUs, where
+an 8-worker ratio cannot mean anything.
 """
 
 import math
+import os
 
 import pytest
 
@@ -25,7 +31,8 @@ PER_WORKER = 200_000
 WORKERS = 8
 TOTAL = PER_WORKER * WORKERS
 FLOOR = 200_000
-MIN_SCALING = 4.0  # 8 workers must beat 1 worker by at least this factor
+MIN_SCALING = 2.0  # 8 workers must at least double 1-worker throughput
+MIN_CPUS = 4
 MAX_ATTEMPTS = 3
 
 
@@ -49,6 +56,10 @@ def _measure(seed):
 
 @pytest.mark.slow
 def test_throughput_regression_floor():
+    cpus = os.cpu_count() or 1
+    if cpus < MIN_CPUS:
+        pytest.skip(f"needs >= {MIN_CPUS} logical CPUs to score scaling, found {cpus}")
+
     attempts = [_measure(seed) for seed in range(MAX_ATTEMPTS)]
     single, best = max(attempts, key=lambda pair: pair[1]["trans_per_sec"])
 
