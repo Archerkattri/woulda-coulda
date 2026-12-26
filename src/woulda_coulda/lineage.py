@@ -190,7 +190,7 @@ def record_run(
         raise ValueError("config key '_run_provenance' is reserved by lineage")
     run_config = {**config, "_run_provenance": run_provenance()}
     chash = config_hash(run_config)
-    con.execute(
+    cursor = con.execute(
         """INSERT OR IGNORE INTO runs
            (config_hash, config_json, seed, data_hash, dataset_id, split,
             optuna_version, study_name, trial_number, pruner_json, license,
@@ -213,12 +213,16 @@ def record_run(
         ),
     )
     con.commit()
-    row = con.execute(
-        "SELECT run_id FROM runs WHERE config_hash=? AND seed=? AND data_hash=? AND split=?",
-        (chash, seed, data_hash, split),
-    ).fetchone()
-    assert row is not None
-    run_id = int(row[0])
+    # An ignored insert can retain a previous insert's lastrowid.
+    if cursor.rowcount == 1 and cursor.lastrowid is not None:
+        run_id = cursor.lastrowid
+    else:
+        row = con.execute(
+            "SELECT run_id FROM runs WHERE config_hash=? AND seed=? AND data_hash=? AND split=?",
+            (chash, seed, data_hash, split),
+        ).fetchone()
+        assert row is not None
+        run_id = int(row[0])
     # The run row is the immutable experiment identity; this row records the
     # attempt that just started. A rerun of the same identity therefore keeps
     # earlier attempt evidence instead of overwriting it.
