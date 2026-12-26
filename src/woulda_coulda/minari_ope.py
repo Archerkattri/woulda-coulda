@@ -100,6 +100,20 @@ def fit_qhat_model(state: np.ndarray, action: np.ndarray, reward: np.ndarray):
 
 def predict_qhat(model, state: np.ndarray) -> np.ndarray:
     """Predict Q-hat (N, n_actions) for arbitrary states with a fitted model."""
+    if type(model).__name__ == "Ridge" and type(state) is np.ndarray:
+        from sklearn.linear_model import Ridge
+        from sklearn.utils.validation import check_array
+
+        if (type(model) is Ridge and state.ndim == 2 and state.dtype.kind in "fiu"
+                and not hasattr(model, "feature_names_in_")
+                and getattr(model, "n_features_in_", None) == state.shape[1] + N_ACTIONS
+                and model.coef_.ndim == 1):
+            # The original float64 one-hot columns promote the state before predict.
+            x = check_array(state, dtype=np.result_type(state.dtype, np.float64))
+            # Each one-hot action selects one coefficient after a shared projection.
+            base = x @ model.coef_[:-N_ACTIONS]
+            return base[:, None] + model.coef_[-N_ACTIONS:] + model.intercept_
+
     return np.stack(
         [model.predict(np.concatenate([state, np.tile(e, (len(state), 1))], axis=1))
          for e in np.eye(N_ACTIONS)],
